@@ -1,0 +1,28 @@
+seed: 42
+backbone: xlm-roberta-base
+
+labels:
+  lid:
+    - AR
+    - EN
+    - OTHER_NE
+  sentiment:
+    - Positive
+    - Negative
+    - Neutral
+
+special_tokens:
+  pad: "<PAD>"
+  unk: "<UNK>"
+  pad_id: 0
+  unk_id: 1
+  ignore_index: -100
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  splits_dir: data/splits
+  vocab_dir: data/vocab
+  self_annotated: data/self_annotated/sample.jsonl
+  word_vocab: data/vocab/word_vocabulary.txt
+  char_vocab: data/vocab/character_vocabulary.txt
