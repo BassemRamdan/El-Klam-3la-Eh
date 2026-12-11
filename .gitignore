@@ -1,27 +1,23 @@
 # Python
 __pycache__/
 *.py[cod]
+*.pyo
 .venv/
 venv/
 .pytest_cache/
+.ipynb_checkpoints/
 
 # Secrets
 .env
 .env.*
 !.env.example
 
-# Local/raw corpora and workbooks (check licenses before publishing)
-MSA_TRAIN.txt
-MSA_TEST.txt
-EGY_TEST.txt
-2.Egyptian Tweets.xlsx
-MSA_CLEANED.csv
-MSA_NORMALIZED.csv
-EGYPTIAN_CLEANED.csv
-EGYPTIAN_NORMALIZED.csv
-ANNOTATION_250*.xlsx
+# Local handouts & large raw data (excluded from git push by default; check licenses)
+NLP_Final_Project.pdf
+NLP_Team_Individual_Responsibilities.pdf
+data/raw/
 
-# Editor / OS
+# OS / Editor
 .vscode/
 .DS_Store
 Thumbs.db
