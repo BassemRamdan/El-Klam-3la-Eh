@@ -1,0 +1,17 @@
+{
+  "samples": 99905,
+  "mean_words": 9.453060407387017,
+  "mean_chars": 53.276752915269505,
+  "language_distribution": {
+    "Mixed": 99807,
+    "Arabic Only": 80,
+    "English Only": 16,
+    "Other": 2
+  },
+  "switch_points_total": 181091,
+  "switch_points_per_sample_mean": 1.8126320004003804,
+  "sequence_length_words": {
+    "min": 1,
+    "max": 35
+  }
+}

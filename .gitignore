@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local/raw corpora and workbooks (check licenses before publishing)
+MSA_TRAIN.txt
+MSA_TEST.txt
+EGY_TEST.txt
+2.Egyptian Tweets.xlsx
+MSA_CLEANED.csv
+MSA_NORMALIZED.csv
+EGYPTIAN_CLEANED.csv
+EGYPTIAN_NORMALIZED.csv
+ANNOTATION_250*.xlsx
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
