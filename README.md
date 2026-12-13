@@ -82,3 +82,16 @@ both_val = make_loader(
 
 ### 2. Implement Shared Predictor Contract (`M2`, `M3`, `M4` → `M5`)
 All model predictors inherit from `src.inference.base.BasePredictor` (`predict_tokens`, `predict_sentiment`, `predict`) and return `PredictionResult`.
+
+## Member 2 — Scratch Transformer implementation
+
+The hand-built encoder, decoder, attention, masks, feed-forward network, token tagger, training loop, and predictor adapter are in `src/models/scratch/`, `src/train/`, and `src/inference/scratch_predictor.py`. See [`docs/scratch_architecture.md`](docs/scratch_architecture.md).
+
+```bash
+python -m pytest -v
+python -m src.train.train_scratch                 # full training
+python -m src.train.train_scratch --limit-train 32 --epochs 8  # quick smoke run
+python -m src.train.export_scratch_predictions    # after a checkpoint exists
+```
+
+For the normalization ablation, train once with the default `--text-view normalized` and again with `--text-view raw`; keep the same seed and hyperparameters. Character-level feature fusion remains an optional integration hook pending token-aligned character tensors from the data pipeline.
