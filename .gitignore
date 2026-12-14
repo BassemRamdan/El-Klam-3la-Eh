@@ -15,6 +15,9 @@ venv/
 # Local handouts & large raw data (excluded from git push by default; check licenses)
 NLP_Final_Project.pdf
 NLP_Team_Individual_Responsibilities.pdf
+M2_Scratch_Transformer_Handoff_Report.pdf
+M4_Multitask_Handoff_Report.pdf
+*.zip
 data/raw/
 
 # OS / Editor
