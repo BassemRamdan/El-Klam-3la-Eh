@@ -31,7 +31,7 @@ Raw text is never overwritten by normalization; both views are preserved for Mem
 
 ## Files Produced for M2–M5
 
-- **LID:** `data/processed/lid_{train,val,test}.jsonl` + `data/processed/lid_external_test.jsonl`
+- **LID:** `data/processed/lid_{train,val,test}.jsonl` + `data/processed/lid_external_test.jsonl` + `data/processed/lid_franco_test.jsonl`
 - **Sentiment:** `data/processed/sent_{train,val,test}.jsonl`
 - **Dual-Task (Self-Annotated):** `data/processed/both_{train,val,test}.jsonl` + `data/self_annotated/sample.jsonl`
 - **Phase-0 Fast Stub:** `data/stub/stub_50.jsonl`

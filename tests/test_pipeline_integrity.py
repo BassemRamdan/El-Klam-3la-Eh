@@ -16,6 +16,7 @@ def test_all_expected_artifacts_exist():
         PROCESSED / "lid_val.jsonl",
         PROCESSED / "lid_test.jsonl",
         PROCESSED / "lid_external_test.jsonl",
+        PROCESSED / "lid_franco_test.jsonl",
         PROCESSED / "sent_train.jsonl",
         PROCESSED / "sent_val.jsonl",
         PROCESSED / "sent_test.jsonl",
@@ -51,6 +52,9 @@ def test_zero_cross_split_leakage():
     assert len(lid_tr & lid_ext) == 0
     assert len(lid_va & lid_ext) == 0
     assert len(lid_te & lid_ext) == 0
+    lid_fr = keys("lid_franco_test.jsonl")
+    assert len(lid_tr & lid_fr) == 0
+    assert len(lid_va & lid_fr) == 0
 
     sent_tr, sent_va, sent_te = keys("sent_train.jsonl"), keys("sent_val.jsonl"), keys("sent_test.jsonl")
     assert len(sent_tr & sent_va) == 0

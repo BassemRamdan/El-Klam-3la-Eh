@@ -149,8 +149,106 @@ def _safe_strata(labels: List[str], min_count: int = 2) -> List[str]:
     return [lbl if counts[lbl] >= min_count else majority for lbl in labels]
 
 
+# Known English loanwords inside Arabizi corpora that should stay tagged EN
+KNOWN_EN_LOANWORDS = {
+    "internet", "cake", "menu", "dollar", "metro", "classic", "sandwiches",
+    "sandwich", "check", "out", "hotel", "laptop", "server", "email", "zoom",
+    "online", "coffee", "burger", "fries", "music", "video", "audio", "crash",
+    "file", "specs", "traffic", "keyboard", "setup", "restart", "router",
+}
+
+
+def _make_arabizi_record(rec_id: str, raw_text: str, source: str) -> dict:
+    """Create a LID record for a genuine Arabizi/Franco sentence preserving AR gold labels."""
+    cleaned = clean_text(raw_text)
+    raw_tokens = tokenize(cleaned)
+    raw_tags: List[str] = []
+    norm_tokens: List[str] = []
+    norm_tags: List[str] = []
+
+    for tok in raw_tokens:
+        if re.search(r"[\u0600-\u06FF]", tok):
+            tag = "AR"
+        elif tok.lower() in KNOWN_EN_LOANWORDS:
+            tag = "EN"
+        elif re.search(r"[A-Za-z]", tok):
+            tag = "AR"  # Arabizi/Franco token in Latin script
+        else:
+            tag = "OTHER_NE"
+        raw_tags.append(tag)
+
+        ntok = normalize_arabic(tok) if tag == "AR" else tok
+        ntok_parts = tokenize(ntok) or [ntok]
+        for part in ntok_parts:
+            norm_tokens.append(part)
+            norm_tags.append(tag)
+
+    norm_text = " ".join(norm_tokens)
+    return {
+        "id": rec_id,
+        "text": cleaned,
+        "normalized_text": norm_text,
+        "tokens": raw_tokens,
+        "lid_tags": raw_tags,
+        "normalized_tokens": norm_tokens,
+        "normalized_lid_tags": norm_tags,
+        "task": "lid",
+        "source": source,
+        "language_group": "Franco",
+        "label_quality": "arabizi_corpus_gold",
+    }
+
+
+def _load_arabizi_sentences() -> Dict[str, List[dict]]:
+    """Load multi-word Arabizi sentences from medievalo/arabizi-msa-transliteration (cached in data/raw)."""
+    cache_path = RAW_DIR / "arabizi_sentences.jsonl"
+    rows_by_split: Dict[str, List[dict]] = {"train": [], "val_pool": []}
+
+    if cache_path.exists():
+        raw_items = [json.loads(line) for line in cache_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    else:
+        from datasets import load_dataset
+        ds = load_dataset("medievalo/arabizi-msa-transliteration")
+        raw_items = []
+        for sp in ["train", "validation", "test"]:
+            for idx, r in enumerate(ds[sp]):
+                latin = clean_text(r["latin"])
+                if len(latin.split()) < 3 or has_corrupted_placeholder(latin):
+                    continue
+                raw_items.append({
+                    "orig_split": sp,
+                    "idx": idx,
+                    "latin": latin,
+                    "source": f"medievalo/{r['source']}",
+                })
+        RAW_DIR.mkdir(parents=True, exist_ok=True)
+        with open(cache_path, "w", encoding="utf-8") as f:
+            for item in raw_items:
+                f.write(json.dumps(item, ensure_ascii=False) + "\n")
+
+    seen = set()
+    # Add validation+test first so zero overlap leaks from train
+    for item in raw_items:
+        if item["orig_split"] in {"validation", "test"}:
+            rec = _make_arabizi_record(f"lid:fr_{item['orig_split']}:{item['idx']}", item["latin"], item["source"])
+            key = rec["normalized_text"].lower()
+            if key and key not in seen and rec["tokens"]:
+                seen.add(key)
+                rows_by_split["val_pool"].append(rec)
+
+    for item in raw_items:
+        if item["orig_split"] == "train":
+            rec = _make_arabizi_record(f"lid:fr_train:{item['idx']}", item["latin"], item["source"])
+            key = rec["normalized_text"].lower()
+            if key and key not in seen and rec["tokens"]:
+                seen.add(key)
+                rows_by_split["train"].append(rec)
+
+    return rows_by_split
+
+
 def build_lid_splits() -> Dict[str, List[dict]]:
-    """Build leakage-free stratified LID splits and external test benchmark."""
+    """Build leakage-free stratified LID splits combining ArE-CSTD and real Franco/Arabizi sentences."""
     ext_records: List[dict] = []
     seen_ext = set()
 
@@ -192,25 +290,40 @@ def build_lid_splits() -> Dict[str, List[dict]]:
     strata_tmp = _safe_strata([strata[i] for i in idx_tmp], min_count=2)
     idx_va, idx_te = train_test_split(idx_tmp, test_size=0.50, random_state=SEED, stratify=strata_tmp)
 
+    # Integrate multi-word Franco/Arabizi sentences (ensuring zero leakage with ArE-CSTD)
+    arabizi = _load_arabizi_sentences()
+    existing_keys = seen_ext | seen_train
+    fr_train = [r for r in arabizi["train"] if r["normalized_text"].lower() not in existing_keys]
+    fr_val_pool = [r for r in arabizi["val_pool"] if r["normalized_text"].lower() not in existing_keys]
+    fr_va, fr_te = train_test_split(fr_val_pool, test_size=0.50, random_state=SEED)
+
     splits = {
-        "train": [train_pool[i] for i in idx_tr],
-        "val": [train_pool[i] for i in idx_va],
-        "test": [train_pool[i] for i in idx_te],
+        "train": [train_pool[i] for i in idx_tr] + fr_train,
+        "val": [train_pool[i] for i in idx_va] + fr_va,
+        "test": [train_pool[i] for i in idx_te] + fr_te,
         "external_test": ext_records,
+        "franco_test": fr_te,
     }
 
     _write_jsonl(PROCESSED_DIR / "lid_train.jsonl", splits["train"])
     _write_jsonl(PROCESSED_DIR / "lid_val.jsonl", splits["val"])
     _write_jsonl(PROCESSED_DIR / "lid_test.jsonl", splits["test"])
     _write_jsonl(PROCESSED_DIR / "lid_external_test.jsonl", splits["external_test"])
+    _write_jsonl(PROCESSED_DIR / "lid_franco_test.jsonl", splits["franco_test"])
 
     split_rows = []
-    for sp_name in ["train", "val", "test", "external_test"]:
+    for sp_name in ["train", "val", "test", "external_test", "franco_test"]:
         for r in splits[sp_name]:
             split_rows.append((r["id"], sp_name, r["language_group"]))
     _write_split_ids(SPLITS_DIR / "lid_split_ids.csv", split_rows)
 
-    print(f"[LID] leaked_removed_vs_ext={leaked_removed}, train={len(splits['train'])}, val={len(splits['val'])}, test={len(splits['test'])}, ext={len(splits['external_test'])}")
+    print(
+        f"[LID] leaked_removed_vs_ext={leaked_removed}, "
+        f"train={len(splits['train'])} (franco={len(fr_train)}), "
+        f"val={len(splits['val'])} (franco={len(fr_va)}), "
+        f"test={len(splits['test'])} (franco={len(fr_te)}), "
+        f"ext={len(splits['external_test'])}, franco_test={len(splits['franco_test'])}"
+    )
     return splits
 
 

@@ -8,7 +8,7 @@ from src.inference.scratch_predictor import ScratchPredictor, ID_TO_TAG
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--checkpoint',default='checkpoints/scratch_best.pt'); ap.add_argument('--text-view',choices=['raw','normalized'],default='normalized'); args=ap.parse_args()
     predictor=ScratchPredictor(args.checkpoint,normalize=(args.text_view=='normalized'))
-    jobs={'val':'data/processed/lid_val.jsonl','test':'data/processed/lid_test.jsonl','external_test':'data/processed/lid_external_test.jsonl','both_test':'data/processed/both_test.jsonl'}
+    jobs={'val':'data/processed/lid_val.jsonl','test':'data/processed/lid_test.jsonl','external_test':'data/processed/lid_external_test.jsonl','franco_test':'data/processed/lid_franco_test.jsonl','both_test':'data/processed/both_test.jsonl'}
     out=Path('predictions'); out.mkdir(exist_ok=True)
     for name,path in jobs.items():
         loader=make_loader(path,'data/vocab/word_vocabulary.txt','data/vocab/character_vocabulary.txt',task='both' if name=='both_test' else 'lid',text_view=args.text_view,batch_size=128)

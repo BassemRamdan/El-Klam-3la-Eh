@@ -1,22 +1,23 @@
 {
   "lid_train": {
-    "samples": 78748,
-    "mean_tokens": 10.55,
+    "samples": 94373,
+    "mean_tokens": 10.91,
     "min_tokens": 1,
-    "max_tokens": 39,
+    "max_tokens": 51,
     "language_groups": {
       "Mixed": 78669,
       "Arabic Only": 64,
       "English Only": 13,
-      "Other": 2
+      "Other": 2,
+      "Franco": 15625
     },
     "token_lid_distribution": {
-      "AR": 380183,
-      "EN": 368600,
-      "OTHER_NE": 82234
+      "AR": 565359,
+      "EN": 368622,
+      "OTHER_NE": 95566
     },
-    "total_switch_points": 143020,
-    "mean_switch_points_per_sample": 1.816
+    "total_switch_points": 143053,
+    "mean_switch_points_per_sample": 1.516
   },
   "sent_train": {
     "samples": 4655,

@@ -1,6 +1,8 @@
 """Arabic, Franco/Arabizi, and transliterated-English normalization utilities."""
 
+import json
 import re
+from pathlib import Path
 from typing import Dict, Optional
 
 DIACRITICS_RE = re.compile(r"[\u064B-\u065F\u0670]")
@@ -103,26 +105,37 @@ TOKEN_SCAN_RE = re.compile(r"<[A-Z]+>|[A-Za-z0-9\u0600-\u06FF]+")
 MIXED_FRANCO_RE = re.compile(r"^(?=.*[A-Za-z])(?=.*[2356789])[A-Za-z0-9]+$")
 
 
+def _load_extended_lexicon() -> Dict[str, str]:
+    lex_path = Path(__file__).with_name("arabizi_lexicon.json")
+    if lex_path.exists():
+        data = json.loads(lex_path.read_text(encoding="utf-8"))
+        return {**data, **FRANCO_LEXICON}
+    return dict(FRANCO_LEXICON)
+
+
+FULL_FRANCO_LEXICON: Dict[str, str] = _load_extended_lexicon()
+
+
 def is_franco_token(token: str) -> bool:
     """Return True if token is a recognized Franco/Arabizi word or mixed Arabizi digit+letter form."""
     if not token or token in SPECIAL_TOKENS:
         return False
     low = token.lower()
-    if low in FRANCO_LEXICON:
+    if low in FULL_FRANCO_LEXICON:
         return True
     if MIXED_FRANCO_RE.match(token):
         return True
     squeezed = ELONGATED_LATIN_RE.sub(r"\1", low)
-    return squeezed in FRANCO_LEXICON
+    return squeezed in FULL_FRANCO_LEXICON
 
 
 def _normalize_franco_token(token: str) -> str:
     low = token.lower()
-    if low in FRANCO_LEXICON:
-        return FRANCO_LEXICON[low]
+    if low in FULL_FRANCO_LEXICON:
+        return FULL_FRANCO_LEXICON[low]
     squeezed = ELONGATED_LATIN_RE.sub(r"\1", low)
-    if squeezed in FRANCO_LEXICON:
-        return FRANCO_LEXICON[squeezed]
+    if squeezed in FULL_FRANCO_LEXICON:
+        return FULL_FRANCO_LEXICON[squeezed]
     if MIXED_FRANCO_RE.match(token):
         return "".join(ARABIZI_DIGIT_MAP.get(ch, ch) for ch in token)
     return token
