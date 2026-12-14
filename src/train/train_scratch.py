@@ -58,9 +58,13 @@ def main():
             if stale>=tr['patience']: print('Early stopping.'); break
     with open(out/'training_history.csv','w',newline='',encoding='utf-8') as f:
         wr=csv.DictWriter(f,fieldnames=list(history[0])); wr.writeheader(); wr.writerows(history)
-    # A compact hyperparameter record; add more runs by invoking with edited YAML settings.
-    with open(out/'hp_search.csv','w',newline='',encoding='utf-8') as f:
-        wr=csv.DictWriter(f,fieldnames=['d_model','num_heads','num_layers','d_ff','dropout','learning_rate','batch_size','best_val_macro_f1']); wr.writeheader(); wr.writerow({**{k:mc[k] for k in ['d_model','num_heads','num_layers','d_ff','dropout']},'learning_rate':tr['learning_rate'],'batch_size':bs,'best_val_macro_f1':best})
+    # Write single-run summary without overwriting an existing multi-run hp_search.csv
+    run_row={'d_model':mc['d_model'],'num_heads':mc['num_heads'],'num_layers':mc['num_layers'],'d_ff':mc['d_ff'],'dropout':mc['dropout'],'learning_rate':tr['learning_rate'],'batch_size':bs,'best_val_macro_f1':best}
+    with open(out/'single_run_summary.csv','w',newline='',encoding='utf-8') as f:
+        wr=csv.DictWriter(f,fieldnames=list(run_row)); wr.writeheader(); wr.writerow(run_row)
+    if not (out/'hp_search.csv').exists():
+        with open(out/'hp_search.csv','w',newline='',encoding='utf-8') as f:
+            wr=csv.DictWriter(f,fieldnames=list(run_row)); wr.writeheader(); wr.writerow(run_row)
     # Loss curves without imposing a plotting dependency on model execution.
     try:
         import matplotlib.pyplot as plt

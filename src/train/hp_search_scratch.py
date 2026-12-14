@@ -49,7 +49,7 @@ def main() -> None:
             if args.limit_val:
                 cmd += ["--limit-val", str(args.limit_val)]
             subprocess.run(cmd, check=True)
-            row = next(csv.DictReader((out / "hp_search.csv").open(encoding="utf-8")))
+            row = next(csv.DictReader((out / "single_run_summary.csv").open(encoding="utf-8")))
             row["run"] = i
             results.append(row)
             f1_val = float(row["best_val_macro_f1"])

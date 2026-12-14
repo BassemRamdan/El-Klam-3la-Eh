@@ -1,0 +1,2 @@
+d_model,num_heads,num_layers,d_ff,dropout,learning_rate,batch_size,best_val_macro_f1
+128,4,2,256,0.1,0.0003,32,0.9979661231662339
