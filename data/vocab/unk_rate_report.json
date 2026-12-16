@@ -1,13 +1,15 @@
 {
   "min_freq": 2,
-  "word_vocab_size": 23923,
-  "char_vocab_size": 221,
-  "lid_val_raw_unk_rate": 0.197206,
-  "lid_val_norm_unk_rate": 0.027528,
-  "lid_test_raw_unk_rate": 0.199082,
-  "lid_test_norm_unk_rate": 0.026598,
-  "sent_val_raw_unk_rate": 0.188819,
-  "sent_val_norm_unk_rate": 0.102641,
-  "both_val_raw_unk_rate": 0.336709,
-  "both_val_norm_unk_rate": 0.248101
+  "word_vocab_size": 25953,
+  "char_vocab_size": 549,
+  "lid_val_raw_unk_rate": 0.273782,
+  "lid_val_norm_unk_rate": 0.121552,
+  "lid_test_raw_unk_rate": 0.271322,
+  "lid_test_norm_unk_rate": 0.122374,
+  "franco_test_raw_unk_rate": 0.413649,
+  "franco_test_norm_unk_rate": 0.149636,
+  "sent_val_raw_unk_rate": 0.250555,
+  "sent_val_norm_unk_rate": 0.179771,
+  "both_val_raw_unk_rate": 0.255696,
+  "both_val_norm_unk_rate": 0.162025
 }

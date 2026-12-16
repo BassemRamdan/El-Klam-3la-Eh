@@ -1,4 +1,4 @@
-"""Reproducible M1 data engineering pipeline: clean, normalize, split, build vocab, and export JSONL."""
+"""Reproducible M1 pipeline using 100% real human corpora (zero GPT/synthetic data)."""
 
 import csv
 import json
@@ -24,7 +24,15 @@ VOCAB_DIR = ROOT / "data" / "vocab"
 SELF_ANN_DIR = ROOT / "data" / "self_annotated"
 STUB_DIR = ROOT / "data" / "stub"
 
-# Clean code-switched + Franco/Arabizi + transliterated examples for the self-annotated CS benchmark
+# Real English words inside Arabizi social-media sentences that should remain tagged EN
+KNOWN_EN_LOANWORDS = {
+    "internet", "cake", "menu", "dollar", "metro", "classic", "sandwiches",
+    "sandwich", "check", "out", "hotel", "laptop", "server", "email", "zoom",
+    "online", "coffee", "burger", "fries", "music", "video", "audio", "crash",
+    "file", "specs", "traffic", "keyboard", "setup", "restart", "router",
+}
+
+# Curated Arabic-English-Franco code-switching samples for the self-annotated CS benchmark
 CLEAN_CS_FRANCO_SAMPLES: List[Tuple[str, str]] = [
     ("el movie كانت gamda gedan بصراحة!", "Positive"),
     ("أنا 3ayez أروح ال mall النهارده with my friends", "Neutral"),
@@ -101,7 +109,21 @@ def _detect_language_group(text: str) -> str:
     return "Other"
 
 
-def _make_record(rec_id: str, raw_text: str, task: str, source: str, sentiment: str = None, label_quality: str = None) -> dict:
+def _safe_strata(labels: List[str], min_count: int = 2) -> List[str]:
+    counts = Counter(labels)
+    majority = counts.most_common(1)[0][0]
+    return [lbl if counts[lbl] >= min_count else majority for lbl in labels]
+
+
+def _make_record(
+    rec_id: str,
+    raw_text: str,
+    task: str,
+    source: str,
+    sentiment: str = None,
+    dialect: str = None,
+    label_quality: str = None,
+) -> dict:
     cleaned = clean_text(raw_text)
     norm_text = normalize_arabic(cleaned)
     raw_tokens = tokenize(cleaned)
@@ -123,9 +145,51 @@ def _make_record(rec_id: str, raw_text: str, task: str, source: str, sentiment: 
     }
     if sentiment is not None:
         rec["sentiment"] = sentiment
+    if dialect is not None:
+        rec["dialect"] = dialect
     if label_quality is not None:
         rec["label_quality"] = label_quality
     return rec
+
+
+def _make_arabizi_record(rec_id: str, raw_text: str, source: str) -> dict:
+    """Build a LID record for real human Arabizi sentences, preserving AR labels on Franco tokens."""
+    cleaned = clean_text(raw_text)
+    raw_tokens = tokenize(cleaned)
+    raw_tags: List[str] = []
+    norm_tokens: List[str] = []
+    norm_tags: List[str] = []
+
+    for tok in raw_tokens:
+        if re.search(r"[\u0600-\u06FF]", tok):
+            tag = "AR"
+        elif tok.lower() in KNOWN_EN_LOANWORDS:
+            tag = "EN"
+        elif re.search(r"[A-Za-z]", tok):
+            tag = "AR"
+        else:
+            tag = "OTHER_NE"
+        raw_tags.append(tag)
+
+        ntok = normalize_arabic(tok) if tag == "AR" else tok
+        ntok_parts = tokenize(ntok) or [ntok]
+        for part in ntok_parts:
+            norm_tokens.append(part)
+            norm_tags.append(tag)
+
+    return {
+        "id": rec_id,
+        "text": cleaned,
+        "normalized_text": " ".join(norm_tokens),
+        "tokens": raw_tokens,
+        "lid_tags": raw_tags,
+        "normalized_tokens": norm_tokens,
+        "normalized_lid_tags": norm_tags,
+        "task": "lid",
+        "source": source,
+        "language_group": "Franco",
+        "label_quality": "real_arabizi_corpus",
+    }
 
 
 def _write_jsonl(path: Path, records: List[dict]) -> None:
@@ -143,67 +207,43 @@ def _write_split_ids(path: Path, rows: List[Tuple[str, str, str]]) -> None:
         writer.writerows(rows)
 
 
-def _safe_strata(labels: List[str], min_count: int = 2) -> List[str]:
-    counts = Counter(labels)
-    majority = counts.most_common(1)[0][0]
-    return [lbl if counts[lbl] >= min_count else majority for lbl in labels]
+def _load_real_cs_spoken() -> List[dict]:
+    """Load real human conversational Arabic-English CS (MagedSaeed/arabic-english-code-switching-text)."""
+    cache_path = RAW_DIR / "real_ar_en_cs_12k.jsonl"
+    if cache_path.exists():
+        raw_rows = [json.loads(line) for line in cache_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    else:
+        from datasets import load_dataset
+        ds = load_dataset("MagedSaeed/arabic-english-code-switching-text", split="train")
+        raw_rows = [{"idx": i, "text": r["text"]} for i, r in enumerate(ds)]
+        RAW_DIR.mkdir(parents=True, exist_ok=True)
+        _write_jsonl(cache_path, raw_rows)
+
+    records: List[dict] = []
+    seen = set()
+    for r in raw_rows:
+        cleaned = clean_text(r["text"])
+        if not cleaned or has_corrupted_placeholder(cleaned):
+            continue
+        key = normalize_arabic(cleaned).lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        rec = _make_record(
+            f"lid:real_cs:{r['idx']}",
+            cleaned,
+            "lid",
+            "MagedSaeed/arabic-english-code-switching-text",
+            label_quality="real_human_conversational_cs",
+        )
+        if rec["tokens"]:
+            records.append(rec)
+    return records
 
 
-# Known English loanwords inside Arabizi corpora that should stay tagged EN
-KNOWN_EN_LOANWORDS = {
-    "internet", "cake", "menu", "dollar", "metro", "classic", "sandwiches",
-    "sandwich", "check", "out", "hotel", "laptop", "server", "email", "zoom",
-    "online", "coffee", "burger", "fries", "music", "video", "audio", "crash",
-    "file", "specs", "traffic", "keyboard", "setup", "restart", "router",
-}
-
-
-def _make_arabizi_record(rec_id: str, raw_text: str, source: str) -> dict:
-    """Create a LID record for a genuine Arabizi/Franco sentence preserving AR gold labels."""
-    cleaned = clean_text(raw_text)
-    raw_tokens = tokenize(cleaned)
-    raw_tags: List[str] = []
-    norm_tokens: List[str] = []
-    norm_tags: List[str] = []
-
-    for tok in raw_tokens:
-        if re.search(r"[\u0600-\u06FF]", tok):
-            tag = "AR"
-        elif tok.lower() in KNOWN_EN_LOANWORDS:
-            tag = "EN"
-        elif re.search(r"[A-Za-z]", tok):
-            tag = "AR"  # Arabizi/Franco token in Latin script
-        else:
-            tag = "OTHER_NE"
-        raw_tags.append(tag)
-
-        ntok = normalize_arabic(tok) if tag == "AR" else tok
-        ntok_parts = tokenize(ntok) or [ntok]
-        for part in ntok_parts:
-            norm_tokens.append(part)
-            norm_tags.append(tag)
-
-    norm_text = " ".join(norm_tokens)
-    return {
-        "id": rec_id,
-        "text": cleaned,
-        "normalized_text": norm_text,
-        "tokens": raw_tokens,
-        "lid_tags": raw_tags,
-        "normalized_tokens": norm_tokens,
-        "normalized_lid_tags": norm_tags,
-        "task": "lid",
-        "source": source,
-        "language_group": "Franco",
-        "label_quality": "arabizi_corpus_gold",
-    }
-
-
-def _load_arabizi_sentences() -> Dict[str, List[dict]]:
-    """Load multi-word Arabizi sentences from medievalo/arabizi-msa-transliteration (cached in data/raw)."""
-    cache_path = RAW_DIR / "arabizi_sentences.jsonl"
-    rows_by_split: Dict[str, List[dict]] = {"train": [], "val_pool": []}
-
+def _load_real_arabizi() -> Dict[str, List[dict]]:
+    """Load strictly non-synthetic Arabizi sentences (excludes msa_synthetic)."""
+    cache_path = RAW_DIR / "real_arabizi_sentences.jsonl"
     if cache_path.exists():
         raw_items = [json.loads(line) for line in cache_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     else:
@@ -212,6 +252,8 @@ def _load_arabizi_sentences() -> Dict[str, List[dict]]:
         raw_items = []
         for sp in ["train", "validation", "test"]:
             for idx, r in enumerate(ds[sp]):
+                if "synthetic" in str(r["source"]).lower():
+                    continue
                 latin = clean_text(r["latin"])
                 if len(latin.split()) < 3 or has_corrupted_placeholder(latin):
                     continue
@@ -219,22 +261,22 @@ def _load_arabizi_sentences() -> Dict[str, List[dict]]:
                     "orig_split": sp,
                     "idx": idx,
                     "latin": latin,
-                    "source": f"medievalo/{r['source']}",
+                    "source": f"real_arabizi/{r['source']}",
                 })
         RAW_DIR.mkdir(parents=True, exist_ok=True)
-        with open(cache_path, "w", encoding="utf-8") as f:
-            for item in raw_items:
-                f.write(json.dumps(item, ensure_ascii=False) + "\n")
+        _write_jsonl(cache_path, raw_items)
 
     seen = set()
-    # Add validation+test first so zero overlap leaks from train
+    val_pool: List[dict] = []
+    train_pool: List[dict] = []
+
     for item in raw_items:
         if item["orig_split"] in {"validation", "test"}:
             rec = _make_arabizi_record(f"lid:fr_{item['orig_split']}:{item['idx']}", item["latin"], item["source"])
             key = rec["normalized_text"].lower()
             if key and key not in seen and rec["tokens"]:
                 seen.add(key)
-                rows_by_split["val_pool"].append(rec)
+                val_pool.append(rec)
 
     for item in raw_items:
         if item["orig_split"] == "train":
@@ -242,135 +284,125 @@ def _load_arabizi_sentences() -> Dict[str, List[dict]]:
             key = rec["normalized_text"].lower()
             if key and key not in seen and rec["tokens"]:
                 seen.add(key)
-                rows_by_split["train"].append(rec)
+                train_pool.append(rec)
 
-    return rows_by_split
+    return {"train": train_pool, "val_pool": val_pool}
 
 
 def build_lid_splits() -> Dict[str, List[dict]]:
-    """Build leakage-free stratified LID splits combining ArE-CSTD and real Franco/Arabizi sentences."""
-    ext_records: List[dict] = []
-    seen_ext = set()
+    """Build leakage-free 100% real-human LID splits (spoken AR-EN CS + real Arabizi)."""
+    cs_records = _load_real_cs_spoken()
+    cs_strata = _safe_strata([r["language_group"] for r in cs_records], min_count=10)
+    idx_all = list(range(len(cs_records)))
+    idx_tr, idx_tmp = train_test_split(idx_all, test_size=0.20, random_state=SEED, stratify=cs_strata)
+    idx_va, idx_te = train_test_split(idx_tmp, test_size=0.50, random_state=SEED, stratify=_safe_strata([cs_strata[i] for i in idx_tmp], min_count=2))
 
-    for fname, src in [("MSA_TEST.txt", "ArE-CSTD/MSA_TEST"), ("EGY_TEST.txt", "ArE-CSTD/EGY_TEST")]:
-        p = _resolve_raw(fname)
-        with open(p, "r", encoding="utf-8") as f:
-            for idx, line in enumerate(f, start=1):
-                cleaned = clean_text(line)
-                if not cleaned or has_corrupted_placeholder(cleaned):
-                    continue
-                key = normalize_arabic(cleaned).lower()
-                if key in seen_ext:
-                    continue
-                seen_ext.add(key)
-                ext_records.append(_make_record(f"ext:{fname}:{idx}", cleaned, "lid", src, label_quality="regex_token_tags_on_synthetic_cs"))
-
-    train_pool: List[dict] = []
-    seen_train = set()
-    leaked_removed = 0
-    msa_train_path = _resolve_raw("MSA_TRAIN.txt")
-    with open(msa_train_path, "r", encoding="utf-8") as f:
-        for idx, line in enumerate(f, start=1):
-            cleaned = clean_text(line)
-            if not cleaned or has_corrupted_placeholder(cleaned):
-                continue
-            key = normalize_arabic(cleaned).lower()
-            if key in seen_ext:
-                leaked_removed += 1
-                continue
-            if key in seen_train:
-                continue
-            seen_train.add(key)
-            train_pool.append(_make_record(f"lid:msa:{idx}", cleaned, "lid", "ArE-CSTD/MSA_TRAIN", label_quality="regex_token_tags_on_synthetic_cs"))
-
-    strata = _safe_strata([r["language_group"] for r in train_pool], min_count=10)
-
-    idx_all = list(range(len(train_pool)))
-    idx_tr, idx_tmp = train_test_split(idx_all, test_size=0.20, random_state=SEED, stratify=strata)
-    strata_tmp = _safe_strata([strata[i] for i in idx_tmp], min_count=2)
-    idx_va, idx_te = train_test_split(idx_tmp, test_size=0.50, random_state=SEED, stratify=strata_tmp)
-
-    # Integrate multi-word Franco/Arabizi sentences (ensuring zero leakage with ArE-CSTD)
-    arabizi = _load_arabizi_sentences()
-    existing_keys = seen_ext | seen_train
-    fr_train = [r for r in arabizi["train"] if r["normalized_text"].lower() not in existing_keys]
-    fr_val_pool = [r for r in arabizi["val_pool"] if r["normalized_text"].lower() not in existing_keys]
+    cs_keys = {r["normalized_text"].lower() for r in cs_records}
+    arabizi = _load_real_arabizi()
+    fr_train = [r for r in arabizi["train"] if r["normalized_text"].lower() not in cs_keys]
+    fr_val_pool = [r for r in arabizi["val_pool"] if r["normalized_text"].lower() not in cs_keys]
     fr_va, fr_te = train_test_split(fr_val_pool, test_size=0.50, random_state=SEED)
 
     splits = {
-        "train": [train_pool[i] for i in idx_tr] + fr_train,
-        "val": [train_pool[i] for i in idx_va] + fr_va,
-        "test": [train_pool[i] for i in idx_te] + fr_te,
-        "external_test": ext_records,
+        "train": [cs_records[i] for i in idx_tr] + fr_train,
+        "val": [cs_records[i] for i in idx_va] + fr_va,
+        "test": [cs_records[i] for i in idx_te] + fr_te,
         "franco_test": fr_te,
     }
+
+    # Remove stale GPT external test file if present from earlier builds
+    old_ext = PROCESSED_DIR / "lid_external_test.jsonl"
+    if old_ext.exists():
+        old_ext.unlink()
 
     _write_jsonl(PROCESSED_DIR / "lid_train.jsonl", splits["train"])
     _write_jsonl(PROCESSED_DIR / "lid_val.jsonl", splits["val"])
     _write_jsonl(PROCESSED_DIR / "lid_test.jsonl", splits["test"])
-    _write_jsonl(PROCESSED_DIR / "lid_external_test.jsonl", splits["external_test"])
     _write_jsonl(PROCESSED_DIR / "lid_franco_test.jsonl", splits["franco_test"])
 
     split_rows = []
-    for sp_name in ["train", "val", "test", "external_test", "franco_test"]:
+    for sp_name in ["train", "val", "test", "franco_test"]:
         for r in splits[sp_name]:
             split_rows.append((r["id"], sp_name, r["language_group"]))
     _write_split_ids(SPLITS_DIR / "lid_split_ids.csv", split_rows)
 
     print(
-        f"[LID] leaked_removed_vs_ext={leaked_removed}, "
-        f"train={len(splits['train'])} (franco={len(fr_train)}), "
-        f"val={len(splits['val'])} (franco={len(fr_va)}), "
-        f"test={len(splits['test'])} (franco={len(fr_te)}), "
-        f"ext={len(splits['external_test'])}, franco_test={len(splits['franco_test'])}"
+        f"[LID-REAL] train={len(splits['train'])} (cs={len(idx_tr)}, franco={len(fr_train)}), "
+        f"val={len(splits['val'])} (cs={len(idx_va)}, franco={len(fr_va)}), "
+        f"test={len(splits['test'])} (cs={len(idx_te)}, franco={len(fr_te)}), "
+        f"franco_test={len(splits['franco_test'])}"
     )
     return splits
 
 
 def build_sentiment_splits() -> Dict[str, List[dict]]:
-    """Load public Egyptian gold sentiment dataset and export stratified 80/10/10 splits."""
-    local_csv = RAW_DIR / "egyptian_sentiment_5820.csv"
-    if local_csv.exists():
-        df = pd.read_csv(local_csv)
+    """Load real human Twitter sentiment + dialect dataset (arbml/ArSarcasm_v2)."""
+    cache_path = RAW_DIR / "arsarcasm_v2_real.jsonl"
+    if cache_path.exists():
+        raw_rows = [json.loads(line) for line in cache_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     else:
         from datasets import load_dataset
-        ds = load_dataset("ehab215/egyptian_sentiment_analysis_dataset", split="train")
-        df = ds.to_pandas()
+        ds = load_dataset("arbml/ArSarcasm_v2")
+        raw_rows = []
+        for sp in ["train", "test"]:
+            for idx, r in enumerate(ds[sp]):
+                raw_rows.append({
+                    "orig_split": sp,
+                    "idx": idx,
+                    "tweet": r["tweet"],
+                    "sentiment": r["sentiment"],
+                    "dialect": r["dialect"],
+                })
         RAW_DIR.mkdir(parents=True, exist_ok=True)
-        df[["text", "sentiment"]].to_csv(local_csv, index=False, encoding="utf-8-sig")
+        _write_jsonl(cache_path, raw_rows)
 
-    label_map = {"positive": "Positive", "negative": "Negative", "neutral": "Neutral"}
-    records: List[dict] = []
+    label_map = {"POS": "Positive", "NEG": "Negative", "NEU": "Neutral"}
     seen = set()
-    for idx, row in df.iterrows():
-        cleaned = clean_text(row["text"])
-        sent = label_map.get(str(row["sentiment"]).strip().lower())
-        if not cleaned or sent is None or has_corrupted_placeholder(cleaned):
-            continue
-        key = normalize_arabic(cleaned).lower()
-        if key in seen:
-            continue
-        seen.add(key)
-        records.append(_make_record(f"sent:egy:{idx}", cleaned, "sent", "ehab215/egyptian_sentiment_analysis_dataset", sentiment=sent, label_quality="public_gold"))
+    test_recs: List[dict] = []
+    train_pool: List[dict] = []
 
-    strata = [r["sentiment"] for r in records]
-    idx_all = list(range(len(records)))
-    idx_tr, idx_tmp = train_test_split(idx_all, test_size=0.20, random_state=SEED, stratify=strata)
-    idx_va, idx_te = train_test_split(idx_tmp, test_size=0.50, random_state=SEED, stratify=[strata[i] for i in idx_tmp])
+    # Prioritize official test split when deduplicating so zero overlap leaks into train/val
+    for r in raw_rows:
+        if r["orig_split"] == "test":
+            cleaned = clean_text(r["tweet"])
+            sent = label_map.get(str(r["sentiment"]).strip().upper())
+            if not cleaned or sent is None or has_corrupted_placeholder(cleaned):
+                continue
+            key = normalize_arabic(cleaned).lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            test_recs.append(_make_record(f"sent:ars2_te:{r['idx']}", cleaned, "sent", "arbml/ArSarcasm_v2", sentiment=sent, dialect=r["dialect"], label_quality="real_human_gold"))
+
+    for r in raw_rows:
+        if r["orig_split"] == "train":
+            cleaned = clean_text(r["tweet"])
+            sent = label_map.get(str(r["sentiment"]).strip().upper())
+            if not cleaned or sent is None or has_corrupted_placeholder(cleaned):
+                continue
+            key = normalize_arabic(cleaned).lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            train_pool.append(_make_record(f"sent:ars2_tr:{r['idx']}", cleaned, "sent", "arbml/ArSarcasm_v2", sentiment=sent, dialect=r["dialect"], label_quality="real_human_gold"))
+
+    strata = _safe_strata([f"{r['sentiment']}_{r['dialect']}" for r in train_pool], min_count=10)
+    idx_all = list(range(len(train_pool)))
+    idx_tr, idx_va = train_test_split(idx_all, test_size=0.10, random_state=SEED, stratify=strata)
 
     splits = {
-        "train": [records[i] for i in idx_tr],
-        "val": [records[i] for i in idx_va],
-        "test": [records[i] for i in idx_te],
+        "train": [train_pool[i] for i in idx_tr],
+        "val": [train_pool[i] for i in idx_va],
+        "test": test_recs,
     }
 
     _write_jsonl(PROCESSED_DIR / "sent_train.jsonl", splits["train"])
     _write_jsonl(PROCESSED_DIR / "sent_val.jsonl", splits["val"])
     _write_jsonl(PROCESSED_DIR / "sent_test.jsonl", splits["test"])
 
-    split_rows = [(r["id"], sp, r["sentiment"]) for sp in ["train", "val", "test"] for r in splits[sp]]
+    split_rows = [(r["id"], sp, f"{r['sentiment']}_{r.get('dialect','')}") for sp in ["train", "val", "test"] for r in splits[sp]]
     _write_split_ids(SPLITS_DIR / "sent_split_ids.csv", split_rows)
-    print(f"[SENT] train={len(splits['train'])}, val={len(splits['val'])}, test={len(splits['test'])}")
+    print(f"[SENT-REAL] train={len(splits['train'])}, val={len(splits['val'])}, test={len(splits['test'])}")
     return splits
 
 
@@ -382,12 +414,10 @@ def build_self_annotated_splits() -> Dict[str, List[dict]]:
     records: List[dict] = []
     seen = set()
 
-    # Retain clean Arabic rows from M1's workbook, filtering out all corrupted placeholder artifacts
     for _, row in df_ann.iterrows():
         cleaned = clean_text(row["Text"])
         if has_corrupted_placeholder(cleaned):
             continue
-        # Only keep clean non-corrupted Arabic rows from the workbook (skip if it had accidental English artifacts)
         if re.search(r"[A-Za-z]", cleaned):
             continue
         key = normalize_arabic(cleaned).lower()
@@ -404,11 +434,11 @@ def build_self_annotated_splits() -> Dict[str, List[dict]]:
                 "both",
                 "self_annotated/egyptian_tweets_clean",
                 sentiment=sent,
+                dialect="egypt",
                 label_quality="weak_lexicon_cleaned_needs_spot_check",
             )
         )
 
-    # Add 50 curated Arabic-English-Franco code-switching samples with reviewed sentiment + token tags
     for idx, (text, sent) in enumerate(CLEAN_CS_FRANCO_SAMPLES, start=1):
         cleaned = clean_text(text)
         key = normalize_arabic(cleaned).lower()
@@ -422,6 +452,7 @@ def build_self_annotated_splits() -> Dict[str, List[dict]]:
                 "both",
                 "self_annotated/cs_franco_curated",
                 sentiment=sent,
+                dialect="egypt",
                 label_quality="curated_cs_franco_benchmark",
             )
         )
@@ -429,7 +460,6 @@ def build_self_annotated_splits() -> Dict[str, List[dict]]:
     SELF_ANN_DIR.mkdir(parents=True, exist_ok=True)
     _write_jsonl(SELF_ANN_DIR / "sample.jsonl", records)
 
-    # Export clean Excel review sheet so the team can manually adjust any row if desired
     pd.DataFrame(
         [
             {
@@ -446,7 +476,6 @@ def build_self_annotated_splits() -> Dict[str, List[dict]]:
         ]
     ).to_excel(SELF_ANN_DIR / "sample_for_review.xlsx", index=False)
 
-    # Stratified 70/15/15 split for dual-task validation/test
     strata = _safe_strata([f"{r['sentiment']}_{r['language_group']}" for r in records], min_count=6)
     idx_all = list(range(len(records)))
     idx_tr, idx_tmp = train_test_split(idx_all, test_size=0.30, random_state=SEED, stratify=strata)
@@ -464,8 +493,6 @@ def build_self_annotated_splits() -> Dict[str, List[dict]]:
 
     split_rows = [(r["id"], sp, r["sentiment"]) for sp in ["train", "val", "test"] for r in splits[sp]]
     _write_split_ids(SPLITS_DIR / "both_split_ids.csv", split_rows)
-
-    # Also write a 50-sentence stub file for ultra-fast Phase-0 unit tests
     _write_jsonl(STUB_DIR / "stub_50.jsonl", records[:50])
 
     print(f"[BOTH] total={len(records)}, train={len(splits['train'])}, val={len(splits['val'])}, test={len(splits['test'])}")
@@ -515,6 +542,8 @@ def build_vocab_and_unk_report(lid_splits: dict, sent_splits: dict, both_splits:
         "lid_val_norm_unk_rate": _unk_rate(lid_splits["val"], "normalized_tokens"),
         "lid_test_raw_unk_rate": _unk_rate(lid_splits["test"], "tokens"),
         "lid_test_norm_unk_rate": _unk_rate(lid_splits["test"], "normalized_tokens"),
+        "franco_test_raw_unk_rate": _unk_rate(lid_splits["franco_test"], "tokens"),
+        "franco_test_norm_unk_rate": _unk_rate(lid_splits["franco_test"], "normalized_tokens"),
         "sent_val_raw_unk_rate": _unk_rate(sent_splits["val"], "tokens"),
         "sent_val_norm_unk_rate": _unk_rate(sent_splits["val"], "normalized_tokens"),
         "both_val_raw_unk_rate": _unk_rate(both_splits["val"], "tokens"),
@@ -535,12 +564,11 @@ def verify_zero_overlap(lid_splits: dict, sent_splits: dict) -> None:
     assert len(keys(lid_splits["train"]) & keys(lid_splits["val"])) == 0, "LID train/val overlap!"
     assert len(keys(lid_splits["train"]) & keys(lid_splits["test"])) == 0, "LID train/test overlap!"
     assert len(keys(lid_splits["val"]) & keys(lid_splits["test"])) == 0, "LID val/test overlap!"
-    assert len(keys(lid_splits["train"]) & keys(lid_splits["external_test"])) == 0, "LID train/ext overlap!"
-    assert len(keys(lid_splits["val"]) & keys(lid_splits["external_test"])) == 0, "LID val/ext overlap!"
-    assert len(keys(lid_splits["test"]) & keys(lid_splits["external_test"])) == 0, "LID test/ext overlap!"
+    assert len(keys(lid_splits["train"]) & keys(lid_splits["franco_test"])) == 0, "LID train/franco_test overlap!"
     assert len(keys(sent_splits["train"]) & keys(sent_splits["val"])) == 0, "SENT train/val overlap!"
     assert len(keys(sent_splits["train"]) & keys(sent_splits["test"])) == 0, "SENT train/test overlap!"
-    print("[CHECK] Zero cross-split leakage verified across all LID and Sentiment splits.")
+    assert len(keys(sent_splits["val"]) & keys(sent_splits["test"])) == 0, "SENT val/test overlap!"
+    print("[CHECK] Zero cross-split leakage verified across all real LID and Sentiment splits.")
 
 
 def main() -> None:
