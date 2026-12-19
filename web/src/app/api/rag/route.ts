@@ -3,8 +3,15 @@ import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { answerGroundedQuestion, getKnowledgeCorpusCount } from "@/lib/ragEngine";
 
+export const dynamic = "force-dynamic";
+
 const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
-const GROQ_FALLBACK_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
+const GROQ_FALLBACK_MODELS = [
+  "openai/gpt-oss-120b",
+  "llama-3.3-70b-versatile",
+  "qwen/qwen3-32b",
+  "openai/gpt-oss-20b",
+];
 
 interface ChatMsg {
   role: "user" | "assistant";
@@ -134,32 +141,36 @@ export async function POST(req: NextRequest) {
 
       for (const candidate of candidates) {
         usedModel = candidate;
-        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: candidate,
-            temperature: 0.2,
-            max_tokens: 2000,
-            messages: [
-              { role: "system", content: systemPrompt },
-              ...rawHistory,
-              { role: "user", content: query },
-            ],
-          }),
-          signal: AbortSignal.timeout(15000),
-        });
-        if (res.ok) {
-          groqRes = res;
-          break;
-        }
-        errText = await res.text().catch(() => `HTTP ${res.status}`);
-        if (res.status !== 404) {
-          groqRes = res;
-          break;
+        try {
+          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              model: candidate,
+              temperature: 0.2,
+              max_tokens: 2000,
+              messages: [
+                { role: "system", content: systemPrompt },
+                ...rawHistory,
+                { role: "user", content: query },
+              ],
+            }),
+            signal: AbortSignal.timeout(15000),
+          });
+          if (res.ok) {
+            groqRes = res;
+            break;
+          }
+          errText = await res.text().catch(() => `HTTP ${res.status}`);
+          if (res.status === 401 || res.status === 403) {
+            groqRes = res;
+            break;
+          }
+        } catch (modelErr: unknown) {
+          errText = modelErr instanceof Error ? modelErr.message : String(modelErr);
         }
       }
 
