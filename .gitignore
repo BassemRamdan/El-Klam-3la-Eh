@@ -11,6 +11,7 @@ venv/
 .env
 .env.*
 !.env.example
+!.env.local.example
 
 # Local handouts & large raw data (excluded from git push by default; check licenses)
 NLP_Final_Project.pdf
@@ -20,7 +21,14 @@ M4_Multitask_Handoff_Report.pdf
 *.zip
 data/raw/
 
-# OS / Editor
+# OS / Editor / Web build artifacts
 .vscode/
 .DS_Store
 Thumbs.db
+*.log
+web/node_modules/
+web/.next/
+web/.vercel/
+*.tsbuildinfo
+checkpoints/hf_*/
+checkpoints/multitask_*/

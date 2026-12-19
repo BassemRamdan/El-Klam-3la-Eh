@@ -1,0 +1,2 @@
+experiment_id,mode,weighting_strategy,lambda_lid,lambda_sent,sampling_strategy,sampling_ratio,learning_rate,epochs,lid_token_f1,sent_macro_f1,combined_score,training_time_sec,best_epoch,param_count,inference_samples_per_sec
+joint_balanced_05_15,joint,fixed,0.5,1.5,alternating,0.6205,2.5e-05,3,0.9993,0.677,0.8381,1615.59,3,278604294,199.47

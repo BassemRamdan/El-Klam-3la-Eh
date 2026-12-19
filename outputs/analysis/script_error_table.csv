@@ -1,0 +1,10 @@
+model,split,script,tokens,accuracy,macro_f1
+Model 1: Scratch Transformer,lid_test,Arabic Script Only,2327,0.9957,0.8326
+Model 1: Scratch Transformer,lid_test,Franco / Latin AR,4273,0.9956,0.9264
+Model 1: Scratch Transformer,lid_test,Mixed AR+EN,14295,0.9529,0.9427
+Model 2: Separate AraBERTv02-Large-Twitter,lid_test,Arabic Script Only,2327,1.0,1.0
+Model 2: Separate AraBERTv02-Large-Twitter,lid_test,Franco / Latin AR,4273,0.9979,0.9635
+Model 2: Separate AraBERTv02-Large-Twitter,lid_test,Mixed AR+EN,14292,0.9994,0.9988
+Model 3: Joint Multitask (+ Dialect),lid_test,Arabic Script Only,2327,1.0,1.0
+Model 3: Joint Multitask (+ Dialect),lid_test,Franco / Latin AR,4273,0.9979,0.9635
+Model 3: Joint Multitask (+ Dialect),lid_test,Mixed AR+EN,14292,0.999,0.998

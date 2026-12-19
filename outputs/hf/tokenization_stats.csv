@@ -1,0 +1,9 @@
+backbone,category,word_count,mean_subwords,split_fraction
+aubmindlab/bert-large-arabertv02-twitter,Arabic Script,2543,1.274,0.2316
+aubmindlab/bert-large-arabertv02-twitter,Franco (Raw),385,4.483,1.0
+aubmindlab/bert-large-arabertv02-twitter,Franco (Normalized),385,4.029,0.8078
+aubmindlab/bert-large-arabertv02-twitter,English,1548,3.433,0.907
+bert-base-multilingual-cased,Arabic Script,2543,1.999,0.5855
+bert-base-multilingual-cased,Franco (Raw),385,3.436,1.0
+bert-base-multilingual-cased,Franco (Normalized),385,3.231,0.9065
+bert-base-multilingual-cased,English,1548,2.009,0.6156

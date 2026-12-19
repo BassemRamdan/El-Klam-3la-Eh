@@ -1,0 +1,4 @@
+experiment_id,weighting_strategy,lambda_lid,lambda_sent,sampling_strategy,sampling_ratio,epochs,lid_token_f1,sent_macro_f1,combined_score,training_time_sec,best_epoch
+joint_fixed,fixed,1.4,1.8,temperature,0.571,4,0.9986,0.7462,0.8724,1663.13,2
+joint_balanced_05_15,fixed,0.5,1.5,alternating,0.6205,3,0.9993,0.677,0.8381,1615.59,3
+joint_uncertainty,uncertainty,1.0,1.0,proportional,0.6205,3,0.9994,0.6844,0.8419,1491.03,3

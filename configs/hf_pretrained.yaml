@@ -1,0 +1,45 @@
+seed: 42
+backbone: aubmindlab/bert-large-arabertv02-twitter
+compare_backbone: bert-base-multilingual-cased
+
+model:
+  max_length: 128
+  lid_dropout: 0.1
+  sent_dropout: 0.3
+  pooling: cls_mean
+  label_smoothing: 0.05
+  clean_sentiment_tokens: true
+
+training:
+  epochs: 4
+  batch_size: 8
+  gradient_accumulation_steps: 4
+  gradient_checkpointing: false
+  freeze_embeddings: true
+  freeze_bottom_layers: 8
+  learning_rate: 0.000018
+  head_learning_rate: 0.0001
+  lr_schedule: cosine
+  use_class_weights: true
+  class_weight_power: 0.15
+  weight_decay: 0.02
+  warmup_ratio: 0.1
+  gradient_clip: 1.0
+  mixed_precision: true
+  text_view: normalized
+  patience: 2
+  min_delta: 0.0005
+
+paths:
+  lid_train: data/processed/lid_train.jsonl
+  lid_val: data/processed/lid_val.jsonl
+  lid_test: data/processed/lid_test.jsonl
+  lid_franco_test: data/processed/lid_franco_test.jsonl
+  sent_train: data/processed/sent_train.jsonl
+  sent_val: data/processed/sent_val.jsonl
+  sent_test: data/processed/sent_test.jsonl
+  both_test: data/processed/both_test.jsonl
+  lid_checkpoint_dir: checkpoints/hf_lid_best
+  sent_checkpoint_dir: checkpoints/hf_sent_best
+  output_dir: outputs/hf
+  predictions_dir: predictions

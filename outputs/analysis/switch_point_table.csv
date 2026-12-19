@@ -1,0 +1,13 @@
+model,split,category,tokens,accuracy,macro_f1
+Model 1: Scratch Transformer,lid_test,Switch-Boundary Tokens,4567,0.9054,0.6004
+Model 1: Scratch Transformer,lid_test,Within-Span (Non-Switch) Tokens,16328,0.9834,0.9357
+Model 1: Scratch Transformer,lid_test,Mixed Sentences,14332,0.9527,0.9425
+Model 1: Scratch Transformer,lid_test,Monolingual Sentences,6563,0.9962,0.9151
+Model 2: Separate AraBERTv02-Large-Twitter,lid_test,Switch-Boundary Tokens,4567,0.998,0.6655
+Model 2: Separate AraBERTv02-Large-Twitter,lid_test,Within-Span (Non-Switch) Tokens,16325,0.9995,0.9982
+Model 2: Separate AraBERTv02-Large-Twitter,lid_test,Mixed Sentences,14329,0.9992,0.9984
+Model 2: Separate AraBERTv02-Large-Twitter,lid_test,Monolingual Sentences,6563,0.9992,0.9807
+Model 3: Joint Multitask (+ Dialect),lid_test,Switch-Boundary Tokens,4567,0.9972,0.665
+Model 3: Joint Multitask (+ Dialect),lid_test,Within-Span (Non-Switch) Tokens,16325,0.9994,0.9978
+Model 3: Joint Multitask (+ Dialect),lid_test,Mixed Sentences,14329,0.9988,0.9978
+Model 3: Joint Multitask (+ Dialect),lid_test,Monolingual Sentences,6563,0.9991,0.9771

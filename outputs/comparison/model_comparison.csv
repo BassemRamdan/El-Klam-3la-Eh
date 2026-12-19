@@ -1,0 +1,4 @@
+model,lid_test_acc,lid_test_macro_f1,franco_test_macro_f1,both_test_lid_f1,sent_test_acc,sent_test_macro_f1,both_test_sent_f1,trainable_params,training_time_sec
+Model 1: Scratch Transformer,0.9664,0.9458,0.7106,0.7864,NA,NA,NA,3587331,NA
+Model 2: Separate AraBERTv02-Large-Twitter,0.9992,0.9984,0.6664,1.0,0.7077,0.6693,0.3131,406233094,1590.02
+Model 3: Joint Multitask (+ Dialect),0.9989,0.9978,0.6664,1.0,0.7024,0.6681,0.3131,204333323,1663.13

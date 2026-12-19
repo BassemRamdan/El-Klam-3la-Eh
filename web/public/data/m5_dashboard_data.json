@@ -1,0 +1,5599 @@
+{
+  "eda": {
+    "lid_train": {
+      "samples": 18353,
+      "mean_tokens": 11.15,
+      "min_tokens": 1,
+      "max_tokens": 85,
+      "language_groups": {
+        "Mixed": 8351,
+        "Arabic Only": 1541,
+        "English Only": 60,
+        "Franco": 8401
+      },
+      "token_lid_distribution": {
+        "AR": 168393,
+        "OTHER_NE": 15291,
+        "EN": 20988
+      },
+      "total_switch_points": 22142,
+      "mean_switch_points_per_sample": 1.206
+    },
+    "sent_train": {
+      "samples": 11229,
+      "mean_tokens": 19.48,
+      "min_tokens": 1,
+      "max_tokens": 116,
+      "language_groups": {
+        "Mixed": 6246,
+        "Arabic Only": 4981,
+        "English Only": 1,
+        "Other": 1
+      },
+      "token_lid_distribution": {
+        "OTHER_NE": 54614,
+        "EN": 3349,
+        "AR": 160753
+      },
+      "total_switch_points": 3369,
+      "mean_switch_points_per_sample": 0.3
+    },
+    "self_annotated": {
+      "samples": 254,
+      "mean_tokens": 9.77,
+      "min_tokens": 2,
+      "max_tokens": 30,
+      "language_groups": {
+        "Arabic Only": 206,
+        "Mixed": 48
+      },
+      "token_lid_distribution": {
+        "AR": 2143,
+        "OTHER_NE": 265,
+        "EN": 73
+      },
+      "total_switch_points": 121,
+      "mean_switch_points_per_sample": 0.476
+    },
+    "sentiment_sanity_benchmark": {
+      "train_size": 11229,
+      "test_size": 2994,
+      "majority_baseline": {
+        "accuracy": 0.2492,
+        "macro_f1": 0.133
+      },
+      "tfidf_logreg": {
+        "accuracy": 0.6209,
+        "macro_f1": 0.5351,
+        "report": {
+          "Negative": {
+            "precision": 0.7043067226890757,
+            "recall": 0.8015540944411237,
+            "f1-score": 0.74979032708974,
+            "support": 1673.0
+          },
+          "Neutral": {
+            "precision": 0.4265463917525773,
+            "recall": 0.4436997319034853,
+            "f1-score": 0.43495400788436267,
+            "support": 746.0
+          },
+          "Positive": {
+            "precision": 0.5955414012738853,
+            "recall": 0.32521739130434785,
+            "f1-score": 0.42069741282339707,
+            "support": 575.0
+          },
+          "accuracy": 0.6209084836339346,
+          "macro avg": {
+            "precision": 0.575464838571846,
+            "recall": 0.5234904058829856,
+            "f1-score": 0.5351472492658332,
+            "support": 2994.0
+          },
+          "weighted avg": {
+            "precision": 0.6142101072273648,
+            "recall": 0.6209084836339346,
+            "f1-score": 0.6081415896714506,
+            "support": 2994.0
+          }
+        }
+      }
+    }
+  },
+  "eda_distributions": {
+    "length_hist": [
+      {
+        "bucket": "1-5",
+        "lid_train": 4110,
+        "sent_train": 342
+      },
+      {
+        "bucket": "6-10",
+        "lid_train": 7447,
+        "sent_train": 1181
+      },
+      {
+        "bucket": "11-15",
+        "lid_train": 3577,
+        "sent_train": 1995
+      },
+      {
+        "bucket": "16-20",
+        "lid_train": 1396,
+        "sent_train": 2561
+      },
+      {
+        "bucket": "21-30",
+        "lid_train": 997,
+        "sent_train": 4469
+      },
+      {
+        "bucket": "31+",
+        "lid_train": 826,
+        "sent_train": 681
+      }
+    ],
+    "switch_hist": [
+      {
+        "switches": "0",
+        "count": 9968
+      },
+      {
+        "switches": "1",
+        "count": 2144
+      },
+      {
+        "switches": "2",
+        "count": 4055
+      },
+      {
+        "switches": "3",
+        "count": 486
+      },
+      {
+        "switches": "4",
+        "count": 748
+      },
+      {
+        "switches": "5",
+        "count": 181
+      },
+      {
+        "switches": "6+",
+        "count": 771
+      }
+    ],
+    "sent_balance": [
+      {
+        "label": "Positive",
+        "sent_train": 1955,
+        "sent_test": 575,
+        "self_annotated": 35
+      },
+      {
+        "label": "Negative",
+        "sent_train": 4129,
+        "sent_test": 1673,
+        "self_annotated": 25
+      },
+      {
+        "label": "Neutral",
+        "sent_train": 5145,
+        "sent_test": 746,
+        "self_annotated": 194
+      }
+    ]
+  },
+  "unk_report": {
+    "min_freq": 2,
+    "word_vocab_size": 25953,
+    "char_vocab_size": 549,
+    "lid_val_raw_unk_rate": 0.273782,
+    "lid_val_norm_unk_rate": 0.121552,
+    "lid_test_raw_unk_rate": 0.271322,
+    "lid_test_norm_unk_rate": 0.122374,
+    "franco_test_raw_unk_rate": 0.413649,
+    "franco_test_norm_unk_rate": 0.149636,
+    "sent_val_raw_unk_rate": 0.250555,
+    "sent_val_norm_unk_rate": 0.179771,
+    "both_val_raw_unk_rate": 0.255696,
+    "both_val_norm_unk_rate": 0.162025
+  },
+  "model_comparison": [
+    {
+      "model": "Model 1: Scratch Transformer",
+      "lid_test_acc": 0.9664,
+      "lid_test_macro_f1": 0.9458,
+      "franco_test_macro_f1": 0.7106,
+      "both_test_lid_f1": 0.7864,
+      "sent_test_acc": "NA",
+      "sent_test_macro_f1": "NA",
+      "both_test_sent_f1": "NA",
+      "trainable_params": 3587331,
+      "training_time_sec": "NA"
+    },
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "lid_test_acc": 0.9992,
+      "lid_test_macro_f1": 0.9984,
+      "franco_test_macro_f1": 0.6664,
+      "both_test_lid_f1": 1.0,
+      "sent_test_acc": 0.7077,
+      "sent_test_macro_f1": 0.6693,
+      "both_test_sent_f1": 0.3131,
+      "trainable_params": 406233094,
+      "training_time_sec": 1590.02
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "lid_test_acc": 0.9989,
+      "lid_test_macro_f1": 0.9978,
+      "franco_test_macro_f1": 0.6664,
+      "both_test_lid_f1": 1.0,
+      "sent_test_acc": 0.7024,
+      "sent_test_macro_f1": 0.6681,
+      "both_test_sent_f1": 0.3131,
+      "trainable_params": 204333323,
+      "training_time_sec": "1663.13"
+    }
+  ],
+  "model_details": {
+    "scratch": {
+      "name": "Model 1: Scratch Transformer",
+      "key": "scratch",
+      "lid_test": {
+        "samples": 20895,
+        "accuracy": 0.9664,
+        "macro_f1": 0.9458,
+        "weighted_f1": 0.9658,
+        "per_class": {
+          "AR": {
+            "precision": 0.973,
+            "recall": 0.9855,
+            "f1": 0.9792,
+            "support": 16732
+          },
+          "EN": {
+            "precision": 0.8987,
+            "recall": 0.8282,
+            "f1": 0.862,
+            "support": 2614
+          },
+          "OTHER_NE": {
+            "precision": 0.9994,
+            "recall": 0.9929,
+            "f1": 0.9961,
+            "support": 1549
+          }
+        },
+        "confusion_matrix": [
+          [
+            16489,
+            242,
+            1
+          ],
+          [
+            449,
+            2165,
+            0
+          ],
+          [
+            9,
+            2,
+            1538
+          ]
+        ],
+        "labels": [
+          "AR",
+          "EN",
+          "OTHER_NE"
+        ]
+      },
+      "lid_franco_test": {
+        "samples": 4257,
+        "accuracy": 0.9969,
+        "macro_f1": 0.7106,
+        "weighted_f1": 0.997,
+        "per_class": {
+          "AR": {
+            "precision": 0.9985,
+            "recall": 0.9982,
+            "f1": 0.9983,
+            "support": 3932
+          },
+          "EN": {
+            "precision": 0.125,
+            "recall": 0.1429,
+            "f1": 0.1333,
+            "support": 7
+          },
+          "OTHER_NE": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 318
+          }
+        },
+        "confusion_matrix": [
+          [
+            3925,
+            7,
+            0
+          ],
+          [
+            6,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            318
+          ]
+        ],
+        "labels": [
+          "AR",
+          "EN",
+          "OTHER_NE"
+        ]
+      },
+      "both_lid_test": {
+        "samples": 366,
+        "accuracy": 0.9563,
+        "macro_f1": 0.7864,
+        "weighted_f1": 0.9579,
+        "per_class": {
+          "AR": {
+            "precision": 0.9776,
+            "recall": 0.9713,
+            "f1": 0.9744,
+            "support": 314
+          },
+          "EN": {
+            "precision": 0.3571,
+            "recall": 0.4167,
+            "f1": 0.3846,
+            "support": 12
+          },
+          "OTHER_NE": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          }
+        },
+        "confusion_matrix": [
+          [
+            305,
+            9,
+            0
+          ],
+          [
+            7,
+            5,
+            0
+          ],
+          [
+            0,
+            0,
+            40
+          ]
+        ],
+        "labels": [
+          "AR",
+          "EN",
+          "OTHER_NE"
+        ]
+      },
+      "trainable_params": 3587331,
+      "training_time_sec": "NA"
+    },
+    "hf": {
+      "name": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "key": "hf",
+      "lid_test": {
+        "samples": 20892,
+        "accuracy": 0.9992,
+        "macro_f1": 0.9984,
+        "weighted_f1": 0.9992,
+        "per_class": {
+          "AR": {
+            "precision": 0.9995,
+            "recall": 0.9997,
+            "f1": 0.9996,
+            "support": 16732
+          },
+          "EN": {
+            "precision": 0.9988,
+            "recall": 0.9954,
+            "f1": 0.9971,
+            "support": 2614
+          },
+          "OTHER_NE": {
+            "precision": 0.9968,
+            "recall": 1.0,
+            "f1": 0.9984,
+            "support": 1546
+          }
+        },
+        "confusion_matrix": [
+          [
+            16727,
+            3,
+            2
+          ],
+          [
+            9,
+            2602,
+            3
+          ],
+          [
+            0,
+            0,
+            1546
+          ]
+        ],
+        "labels": [
+          "AR",
+          "EN",
+          "OTHER_NE"
+        ]
+      },
+      "lid_franco_test": {
+        "samples": 4257,
+        "accuracy": 0.9984,
+        "macro_f1": 0.6664,
+        "weighted_f1": 0.9975,
+        "per_class": {
+          "AR": {
+            "precision": 0.9982,
+            "recall": 1.0,
+            "f1": 0.9991,
+            "support": 3932
+          },
+          "EN": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 7
+          },
+          "OTHER_NE": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 318
+          }
+        },
+        "confusion_matrix": [
+          [
+            3932,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            318
+          ]
+        ],
+        "labels": [
+          "AR",
+          "EN",
+          "OTHER_NE"
+        ]
+      },
+      "both_lid_test": {
+        "samples": 366,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "weighted_f1": 1.0,
+        "per_class": {
+          "AR": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 314
+          },
+          "EN": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 12
+          },
+          "OTHER_NE": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          }
+        },
+        "confusion_matrix": [
+          [
+            314,
+            0,
+            0
+          ],
+          [
+            0,
+            12,
+            0
+          ],
+          [
+            0,
+            0,
+            40
+          ]
+        ],
+        "labels": [
+          "AR",
+          "EN",
+          "OTHER_NE"
+        ]
+      },
+      "sent_test": {
+        "samples": 2994,
+        "accuracy": 0.7077,
+        "macro_f1": 0.6693,
+        "weighted_f1": 0.7074,
+        "per_class": {
+          "Positive": {
+            "precision": 0.619,
+            "recall": 0.7687,
+            "f1": 0.6858,
+            "support": 575
+          },
+          "Negative": {
+            "precision": 0.8141,
+            "recall": 0.7776,
+            "f1": 0.7955,
+            "support": 1673
+          },
+          "Neutral": {
+            "precision": 0.5513,
+            "recall": 0.504,
+            "f1": 0.5266,
+            "support": 746
+          }
+        },
+        "confusion_matrix": [
+          [
+            442,
+            54,
+            79
+          ],
+          [
+            145,
+            1301,
+            227
+          ],
+          [
+            127,
+            243,
+            376
+          ]
+        ],
+        "labels": [
+          "Positive",
+          "Negative",
+          "Neutral"
+        ]
+      },
+      "both_sent_test": {
+        "samples": 39,
+        "accuracy": 0.3077,
+        "macro_f1": 0.3131,
+        "weighted_f1": 0.2966,
+        "per_class": {
+          "Positive": {
+            "precision": 0.25,
+            "recall": 0.8,
+            "f1": 0.381,
+            "support": 5
+          },
+          "Negative": {
+            "precision": 0.1667,
+            "recall": 0.75,
+            "f1": 0.2727,
+            "support": 4
+          },
+          "Neutral": {
+            "precision": 1.0,
+            "recall": 0.1667,
+            "f1": 0.2857,
+            "support": 30
+          }
+        },
+        "confusion_matrix": [
+          [
+            4,
+            1,
+            0
+          ],
+          [
+            1,
+            3,
+            0
+          ],
+          [
+            11,
+            14,
+            5
+          ]
+        ],
+        "labels": [
+          "Positive",
+          "Negative",
+          "Neutral"
+        ]
+      },
+      "trainable_params": 406233094,
+      "training_time_sec": 1590.02
+    },
+    "mt": {
+      "name": "Model 3: Joint Multitask (+ Dialect)",
+      "key": "mt",
+      "lid_test": {
+        "samples": 20892,
+        "accuracy": 0.9989,
+        "macro_f1": 0.9978,
+        "weighted_f1": 0.9989,
+        "per_class": {
+          "AR": {
+            "precision": 0.9993,
+            "recall": 0.9996,
+            "f1": 0.9994,
+            "support": 16732
+          },
+          "EN": {
+            "precision": 0.9981,
+            "recall": 0.9943,
+            "f1": 0.9962,
+            "support": 2614
+          },
+          "OTHER_NE": {
+            "precision": 0.9961,
+            "recall": 0.9994,
+            "f1": 0.9977,
+            "support": 1546
+          }
+        },
+        "confusion_matrix": [
+          [
+            16725,
+            5,
+            2
+          ],
+          [
+            11,
+            2599,
+            4
+          ],
+          [
+            1,
+            0,
+            1545
+          ]
+        ],
+        "labels": [
+          "AR",
+          "EN",
+          "OTHER_NE"
+        ]
+      },
+      "lid_franco_test": {
+        "samples": 4257,
+        "accuracy": 0.9984,
+        "macro_f1": 0.6664,
+        "weighted_f1": 0.9975,
+        "per_class": {
+          "AR": {
+            "precision": 0.9982,
+            "recall": 1.0,
+            "f1": 0.9991,
+            "support": 3932
+          },
+          "EN": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 7
+          },
+          "OTHER_NE": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 318
+          }
+        },
+        "confusion_matrix": [
+          [
+            3932,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            318
+          ]
+        ],
+        "labels": [
+          "AR",
+          "EN",
+          "OTHER_NE"
+        ]
+      },
+      "both_lid_test": {
+        "samples": 366,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "weighted_f1": 1.0,
+        "per_class": {
+          "AR": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 314
+          },
+          "EN": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 12
+          },
+          "OTHER_NE": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          }
+        },
+        "confusion_matrix": [
+          [
+            314,
+            0,
+            0
+          ],
+          [
+            0,
+            12,
+            0
+          ],
+          [
+            0,
+            0,
+            40
+          ]
+        ],
+        "labels": [
+          "AR",
+          "EN",
+          "OTHER_NE"
+        ]
+      },
+      "sent_test": {
+        "samples": 2994,
+        "accuracy": 0.7024,
+        "macro_f1": 0.6681,
+        "weighted_f1": 0.7034,
+        "per_class": {
+          "Positive": {
+            "precision": 0.5886,
+            "recall": 0.8087,
+            "f1": 0.6813,
+            "support": 575
+          },
+          "Negative": {
+            "precision": 0.8234,
+            "recall": 0.7496,
+            "f1": 0.7847,
+            "support": 1673
+          },
+          "Neutral": {
+            "precision": 0.5639,
+            "recall": 0.5147,
+            "f1": 0.5382,
+            "support": 746
+          }
+        },
+        "confusion_matrix": [
+          [
+            465,
+            45,
+            65
+          ],
+          [
+            187,
+            1254,
+            232
+          ],
+          [
+            138,
+            224,
+            384
+          ]
+        ],
+        "labels": [
+          "Positive",
+          "Negative",
+          "Neutral"
+        ]
+      },
+      "both_sent_test": {
+        "samples": 39,
+        "accuracy": 0.3077,
+        "macro_f1": 0.3131,
+        "weighted_f1": 0.2966,
+        "per_class": {
+          "Positive": {
+            "precision": 0.25,
+            "recall": 0.8,
+            "f1": 0.381,
+            "support": 5
+          },
+          "Negative": {
+            "precision": 0.1667,
+            "recall": 0.75,
+            "f1": 0.2727,
+            "support": 4
+          },
+          "Neutral": {
+            "precision": 1.0,
+            "recall": 0.1667,
+            "f1": 0.2857,
+            "support": 30
+          }
+        },
+        "confusion_matrix": [
+          [
+            4,
+            1,
+            0
+          ],
+          [
+            1,
+            3,
+            0
+          ],
+          [
+            11,
+            14,
+            5
+          ]
+        ],
+        "labels": [
+          "Positive",
+          "Negative",
+          "Neutral"
+        ]
+      },
+      "trainable_params": 204333323,
+      "training_time_sec": "1663.13"
+    }
+  },
+  "ablations": [
+    {
+      "experiment": "Raw Baseline (Norm=OFF, CharCNN=OFF)",
+      "normalization": false,
+      "char_cnn": false,
+      "class_weights": "uniform",
+      "seed": "42",
+      "val_macro_f1": 0.9146,
+      "test_macro_f1": "0.9197",
+      "test_other_ne_f1": 0.9941,
+      "franco_macro_f1": "0.7092",
+      "time_sec": 53.95
+    },
+    {
+      "experiment": "Normalized Only (Norm=ON, CharCNN=OFF)",
+      "normalization": true,
+      "char_cnn": false,
+      "class_weights": "uniform",
+      "seed": "42",
+      "val_macro_f1": 0.9195,
+      "test_macro_f1": "0.9238",
+      "test_other_ne_f1": 0.9928,
+      "franco_macro_f1": "0.6648",
+      "time_sec": 53.53
+    },
+    {
+      "experiment": "Raw + WordCharCNN (Norm=OFF, CharCNN=ON)",
+      "normalization": false,
+      "char_cnn": true,
+      "class_weights": "uniform",
+      "seed": "42",
+      "val_macro_f1": 0.9929,
+      "test_macro_f1": "0.9918",
+      "test_other_ne_f1": 0.9964,
+      "franco_macro_f1": "0.6662",
+      "time_sec": 139.22
+    },
+    {
+      "experiment": "Full Features (Norm=ON, CharCNN=ON)",
+      "normalization": true,
+      "char_cnn": true,
+      "class_weights": "uniform",
+      "seed": "42",
+      "val_macro_f1": 0.9908,
+      "test_macro_f1": "0.9907",
+      "test_other_ne_f1": 0.9951,
+      "franco_macro_f1": "0.665",
+      "time_sec": 127.94
+    },
+    {
+      "experiment": "OTHER_NE Weighted [1,1,2.5] (Norm=ON, CharCNN=ON)",
+      "normalization": true,
+      "char_cnn": true,
+      "class_weights": "[1.0, 1.0, 2.5]",
+      "seed": "42",
+      "val_macro_f1": 0.9914,
+      "test_macro_f1": "0.9904",
+      "test_other_ne_f1": 0.9964,
+      "franco_macro_f1": "0.6656",
+      "time_sec": 120.77
+    },
+    {
+      "experiment": "3-Seed Mean ± Std (Norm=ON, CharCNN=OFF)",
+      "normalization": true,
+      "char_cnn": false,
+      "class_weights": "uniform",
+      "seed": "42,123,777",
+      "val_macro_f1": 0.9175,
+      "test_macro_f1": "0.9232 ± 0.0013",
+      "test_other_ne_f1": 0.9922,
+      "franco_macro_f1": "0.6642 ± 0.0005",
+      "time_sec": 165.68
+    }
+  ],
+  "subword_stats": [
+    {
+      "backbone": "aubmindlab/bert-large-arabertv02-twitter",
+      "category": "Arabic Script",
+      "word_count": 2543,
+      "mean_subwords": 1.274,
+      "split_fraction": 0.2316
+    },
+    {
+      "backbone": "aubmindlab/bert-large-arabertv02-twitter",
+      "category": "Franco (Raw)",
+      "word_count": 385,
+      "mean_subwords": 4.483,
+      "split_fraction": 1.0
+    },
+    {
+      "backbone": "aubmindlab/bert-large-arabertv02-twitter",
+      "category": "Franco (Normalized)",
+      "word_count": 385,
+      "mean_subwords": 4.029,
+      "split_fraction": 0.8078
+    },
+    {
+      "backbone": "aubmindlab/bert-large-arabertv02-twitter",
+      "category": "English",
+      "word_count": 1548,
+      "mean_subwords": 3.433,
+      "split_fraction": 0.907
+    },
+    {
+      "backbone": "bert-base-multilingual-cased",
+      "category": "Arabic Script",
+      "word_count": 2543,
+      "mean_subwords": 1.999,
+      "split_fraction": 0.5855
+    },
+    {
+      "backbone": "bert-base-multilingual-cased",
+      "category": "Franco (Raw)",
+      "word_count": 385,
+      "mean_subwords": 3.436,
+      "split_fraction": 1.0
+    },
+    {
+      "backbone": "bert-base-multilingual-cased",
+      "category": "Franco (Normalized)",
+      "word_count": 385,
+      "mean_subwords": 3.231,
+      "split_fraction": 0.9065
+    },
+    {
+      "backbone": "bert-base-multilingual-cased",
+      "category": "English",
+      "word_count": 1548,
+      "mean_subwords": 2.009,
+      "split_fraction": 0.6156
+    }
+  ],
+  "switch_point_analysis": [
+    {
+      "model": "Model 1: Scratch Transformer",
+      "split": "lid_test",
+      "category": "Switch-Boundary Tokens",
+      "tokens": 4567,
+      "accuracy": 0.9054,
+      "macro_f1": 0.6004
+    },
+    {
+      "model": "Model 1: Scratch Transformer",
+      "split": "lid_test",
+      "category": "Within-Span (Non-Switch) Tokens",
+      "tokens": 16328,
+      "accuracy": 0.9834,
+      "macro_f1": 0.9357
+    },
+    {
+      "model": "Model 1: Scratch Transformer",
+      "split": "lid_test",
+      "category": "Mixed Sentences",
+      "tokens": 14332,
+      "accuracy": 0.9527,
+      "macro_f1": 0.9425
+    },
+    {
+      "model": "Model 1: Scratch Transformer",
+      "split": "lid_test",
+      "category": "Monolingual Sentences",
+      "tokens": 6563,
+      "accuracy": 0.9962,
+      "macro_f1": 0.9151
+    },
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "split": "lid_test",
+      "category": "Switch-Boundary Tokens",
+      "tokens": 4567,
+      "accuracy": 0.998,
+      "macro_f1": 0.6655
+    },
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "split": "lid_test",
+      "category": "Within-Span (Non-Switch) Tokens",
+      "tokens": 16325,
+      "accuracy": 0.9995,
+      "macro_f1": 0.9982
+    },
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "split": "lid_test",
+      "category": "Mixed Sentences",
+      "tokens": 14329,
+      "accuracy": 0.9992,
+      "macro_f1": 0.9984
+    },
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "split": "lid_test",
+      "category": "Monolingual Sentences",
+      "tokens": 6563,
+      "accuracy": 0.9992,
+      "macro_f1": 0.9807
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "split": "lid_test",
+      "category": "Switch-Boundary Tokens",
+      "tokens": 4567,
+      "accuracy": 0.9972,
+      "macro_f1": 0.665
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "split": "lid_test",
+      "category": "Within-Span (Non-Switch) Tokens",
+      "tokens": 16325,
+      "accuracy": 0.9994,
+      "macro_f1": 0.9978
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "split": "lid_test",
+      "category": "Mixed Sentences",
+      "tokens": 14329,
+      "accuracy": 0.9988,
+      "macro_f1": 0.9978
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "split": "lid_test",
+      "category": "Monolingual Sentences",
+      "tokens": 6563,
+      "accuracy": 0.9991,
+      "macro_f1": 0.9771
+    }
+  ],
+  "script_error_analysis": [
+    {
+      "model": "Model 1: Scratch Transformer",
+      "split": "lid_test",
+      "script": "Arabic Script Only",
+      "tokens": 2327,
+      "accuracy": 0.9957,
+      "macro_f1": 0.8326
+    },
+    {
+      "model": "Model 1: Scratch Transformer",
+      "split": "lid_test",
+      "script": "Franco / Latin AR",
+      "tokens": 4273,
+      "accuracy": 0.9956,
+      "macro_f1": 0.9264
+    },
+    {
+      "model": "Model 1: Scratch Transformer",
+      "split": "lid_test",
+      "script": "Mixed AR+EN",
+      "tokens": 14295,
+      "accuracy": 0.9529,
+      "macro_f1": 0.9427
+    },
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "split": "lid_test",
+      "script": "Arabic Script Only",
+      "tokens": 2327,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    },
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "split": "lid_test",
+      "script": "Franco / Latin AR",
+      "tokens": 4273,
+      "accuracy": 0.9979,
+      "macro_f1": 0.9635
+    },
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "split": "lid_test",
+      "script": "Mixed AR+EN",
+      "tokens": 14292,
+      "accuracy": 0.9994,
+      "macro_f1": 0.9988
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "split": "lid_test",
+      "script": "Arabic Script Only",
+      "tokens": 2327,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "split": "lid_test",
+      "script": "Franco / Latin AR",
+      "tokens": 4273,
+      "accuracy": 0.9979,
+      "macro_f1": 0.9635
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "split": "lid_test",
+      "script": "Mixed AR+EN",
+      "tokens": 14292,
+      "accuracy": 0.999,
+      "macro_f1": 0.998
+    }
+  ],
+  "dialect_error_analysis": [
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "dialect": "egypt",
+      "samples": 305,
+      "accuracy": 0.6492,
+      "macro_f1": 0.5118
+    },
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "dialect": "gulf",
+      "samples": 321,
+      "accuracy": 0.6511,
+      "macro_f1": 0.6403
+    },
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "dialect": "levant",
+      "samples": 47,
+      "accuracy": 0.7021,
+      "macro_f1": 0.5491
+    },
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "dialect": "magreb",
+      "samples": 2,
+      "accuracy": 0.5,
+      "macro_f1": 0.2222
+    },
+    {
+      "model": "Model 2: Separate AraBERTv02-Large-Twitter",
+      "dialect": "msa",
+      "samples": 2319,
+      "accuracy": 0.7236,
+      "macro_f1": 0.6885
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "dialect": "egypt",
+      "samples": 305,
+      "accuracy": 0.6492,
+      "macro_f1": 0.5024
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "dialect": "gulf",
+      "samples": 321,
+      "accuracy": 0.676,
+      "macro_f1": 0.6629
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "dialect": "levant",
+      "samples": 47,
+      "accuracy": 0.6809,
+      "macro_f1": 0.522
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "dialect": "magreb",
+      "samples": 2,
+      "accuracy": 0.5,
+      "macro_f1": 0.2222
+    },
+    {
+      "model": "Model 3: Joint Multitask (+ Dialect)",
+      "dialect": "msa",
+      "samples": 2319,
+      "accuracy": 0.7137,
+      "macro_f1": 0.6836
+    }
+  ],
+  "training_curves": {
+    "scratch": [
+      {
+        "epoch": 1,
+        "train_loss": 0.5064732445085921,
+        "val_loss": 0.2671026581729,
+        "val_macro_f1": 0.7077103103105554,
+        "lr": 0.0002003484320557
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.2083800880154043,
+        "val_loss": 0.1595776881853287,
+        "val_macro_f1": 0.8677700302219588,
+        "lr": 0.0002888888888888
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.1460145456580127,
+        "val_loss": 0.1266881765205074,
+        "val_macro_f1": 0.9022316486611114,
+        "lr": 0.0002666666666666
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.1164733873621823,
+        "val_loss": 0.1086533052931455,
+        "val_macro_f1": 0.9135633583468584,
+        "lr": 0.0002444444444444
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.0974772066293277,
+        "val_loss": 0.0969355866249481,
+        "val_macro_f1": 0.9240123636500764,
+        "lr": 0.0002222222222222
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.0845232007681077,
+        "val_loss": 0.0907007267656312,
+        "val_macro_f1": 0.9288587303018816,
+        "lr": 0.0001999999999999
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.0757143198275607,
+        "val_loss": 0.0853546208945441,
+        "val_macro_f1": 0.9331610739129024,
+        "lr": 0.0001777777777777
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.0681805769078926,
+        "val_loss": 0.0803669338029894,
+        "val_macro_f1": 0.9369264063578244,
+        "lr": 0.0001555555555555
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.0624332882768964,
+        "val_loss": 0.0773420485239264,
+        "val_macro_f1": 0.9390128131162908,
+        "lr": 0.0001333333333333
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.05811831305446,
+        "val_loss": 0.075261726534121,
+        "val_macro_f1": 0.941545382259926,
+        "lr": 0.0001111111111111
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.0542769839578285,
+        "val_loss": 0.0738897142873611,
+        "val_macro_f1": 0.9433054500076814,
+        "lr": 8.888888888888888e-05
+      },
+      {
+        "epoch": 12,
+        "train_loss": 0.0522706912415108,
+        "val_loss": 0.0731904539208203,
+        "val_macro_f1": 0.9443182244203688,
+        "lr": 6.666666666666666e-05
+      },
+      {
+        "epoch": 13,
+        "train_loss": 0.0498531685691028,
+        "val_loss": 0.0725948144986019,
+        "val_macro_f1": 0.9433439037054456,
+        "lr": 4.444444444444444e-05
+      },
+      {
+        "epoch": 14,
+        "train_loss": 0.0474788436052821,
+        "val_loss": 0.0721280401847748,
+        "val_macro_f1": 0.9438727555570098,
+        "lr": 2.222222222222222e-05
+      },
+      {
+        "epoch": 15,
+        "train_loss": 0.0476834033080457,
+        "val_loss": 0.0716523470126875,
+        "val_macro_f1": 0.9442226157508208,
+        "lr": 0.0
+      }
+    ],
+    "hf_lid": [
+      {
+        "epoch": 1,
+        "train_loss": 0.10997,
+        "val_loss": 0.00348,
+        "val_accuracy": 0.99945,
+        "val_macro_f1": 0.99891
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.00234,
+        "val_loss": 0.00209,
+        "val_accuracy": 0.99972,
+        "val_macro_f1": 0.99943
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.00154,
+        "val_loss": 0.00204,
+        "val_accuracy": 0.99972,
+        "val_macro_f1": 0.99943
+      }
+    ],
+    "hf_sent": [
+      {
+        "epoch": 1,
+        "train_loss": 0.75949,
+        "val_loss": 0.67207,
+        "val_accuracy": 0.7476,
+        "val_macro_f1": 0.73002
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.56768,
+        "val_loss": 0.67034,
+        "val_accuracy": 0.75481,
+        "val_macro_f1": 0.74333
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.45788,
+        "val_loss": 0.70814,
+        "val_accuracy": 0.76923,
+        "val_macro_f1": 0.75388
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.39542,
+        "val_loss": 0.73534,
+        "val_accuracy": 0.76522,
+        "val_macro_f1": 0.74892
+      }
+    ],
+    "multitask": [
+      {
+        "epoch": 1,
+        "train_total_loss": 0.7949,
+        "train_lid_loss": 0.10462,
+        "train_sent_loss": 0.77461,
+        "val_lid_loss": 0.00476,
+        "val_sent_loss": 0.6839,
+        "val_lid_f1": 0.99837,
+        "val_sent_f1": 0.73769,
+        "joint_lid_f1": 0.98198,
+        "joint_sent_f1": 0.35128,
+        "combined_score": 0.86803
+      },
+      {
+        "epoch": 2,
+        "train_total_loss": 0.52036,
+        "train_lid_loss": 0.00424,
+        "train_sent_loss": 0.55248,
+        "val_lid_loss": 0.0037,
+        "val_sent_loss": 0.7169,
+        "val_lid_f1": 0.99856,
+        "val_sent_f1": 0.74622,
+        "joint_lid_f1": 0.98198,
+        "joint_sent_f1": 0.39529,
+        "combined_score": 0.87239
+      },
+      {
+        "epoch": 3,
+        "train_total_loss": 0.43125,
+        "train_lid_loss": 0.0027,
+        "train_sent_loss": 0.42705,
+        "val_lid_loss": 0.00308,
+        "val_sent_loss": 0.79687,
+        "val_lid_f1": 0.99903,
+        "val_sent_f1": 0.74209,
+        "joint_lid_f1": 0.98198,
+        "joint_sent_f1": 0.42871,
+        "combined_score": 0.87056
+      },
+      {
+        "epoch": 4,
+        "train_total_loss": 0.37097,
+        "train_lid_loss": 0.00254,
+        "train_sent_loss": 0.3591,
+        "val_lid_loss": 0.00317,
+        "val_sent_loss": 0.82797,
+        "val_lid_f1": 0.99903,
+        "val_sent_f1": 0.74419,
+        "joint_lid_f1": 0.98198,
+        "joint_sent_f1": 0.41673,
+        "combined_score": 0.87161
+      }
+    ]
+  },
+  "weighting_search": [
+    {
+      "experiment_id": "joint_fixed",
+      "weighting_strategy": "fixed",
+      "lambda_lid": "1.4",
+      "lambda_sent": "1.8",
+      "sampling_strategy": "temperature",
+      "sampling_ratio": "0.571",
+      "epochs": "4",
+      "lid_token_f1": "0.9986",
+      "sent_macro_f1": "0.7462",
+      "combined_score": "0.8724",
+      "training_time_sec": "1663.13",
+      "best_epoch": "2"
+    },
+    {
+      "experiment_id": "joint_balanced_05_15",
+      "weighting_strategy": "fixed",
+      "lambda_lid": "0.5",
+      "lambda_sent": "1.5",
+      "sampling_strategy": "alternating",
+      "sampling_ratio": "0.6205",
+      "epochs": "3",
+      "lid_token_f1": "0.9993",
+      "sent_macro_f1": "0.677",
+      "combined_score": "0.8381",
+      "training_time_sec": "1615.59",
+      "best_epoch": "3"
+    },
+    {
+      "experiment_id": "joint_uncertainty",
+      "weighting_strategy": "uncertainty",
+      "lambda_lid": "1.0",
+      "lambda_sent": "1.0",
+      "sampling_strategy": "proportional",
+      "sampling_ratio": "0.6205",
+      "epochs": "3",
+      "lid_token_f1": "0.9994",
+      "sent_macro_f1": "0.6844",
+      "combined_score": "0.8419",
+      "training_time_sec": "1491.03",
+      "best_epoch": "3"
+    }
+  ],
+  "hp_search": [
+    {
+      "d_model": 64,
+      "num_heads": 4,
+      "num_layers": 1,
+      "d_ff": 128,
+      "dropout": 0.1,
+      "learning_rate": 0.0003,
+      "batch_size": 32,
+      "best_val_macro_f1": 0.793878265197603,
+      "run": 1
+    },
+    {
+      "d_model": 128,
+      "num_heads": 4,
+      "num_layers": 2,
+      "d_ff": 256,
+      "dropout": 0.1,
+      "learning_rate": 0.0003,
+      "batch_size": 32,
+      "best_val_macro_f1": 0.9099576090016818,
+      "run": 2
+    },
+    {
+      "d_model": 128,
+      "num_heads": 8,
+      "num_layers": 2,
+      "d_ff": 512,
+      "dropout": 0.2,
+      "learning_rate": 0.0002,
+      "batch_size": 64,
+      "best_val_macro_f1": 0.8644403003884333,
+      "run": 3
+    }
+  ],
+  "sample_explorer": [
+    {
+      "id": "both:egy_tweet:56",
+      "split": "both_test",
+      "raw_text": "شيرين وفضل شاكر اغنية\" العام الجديد\" . راس السنة مرتبط معايا بالاغنية دي من ساعة ما نزلت وكل سنة في التوقيت دة بسمعها لازم .",
+      "normalized_text": "شيرين وفضل شاكر اغنية\" العام الجديد\" . راس السنة مرتبط معايا بالاغنية دي من ساعة ما نزلت وكل سنة في التوقيت دة بسمعها لازم .",
+      "tokens": [
+        "شيرين",
+        "وفضل",
+        "شاكر",
+        "اغنية",
+        "\"",
+        "العام",
+        "الجديد",
+        "\"",
+        ".",
+        "راس",
+        "السنة",
+        "مرتبط",
+        "معايا",
+        "بالاغنية",
+        "دي",
+        "من",
+        "ساعة",
+        "ما",
+        "نزلت",
+        "وكل",
+        "سنة",
+        "في",
+        "التوقيت",
+        "دة",
+        "بسمعها",
+        "لازم",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "EN",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:206",
+      "split": "both_test",
+      "raw_text": "لا تنام بعد الاكل . لانها بتزيد من حموضه المعده .",
+      "normalized_text": "لا تنام بعد الاكل . لانها بتزيد من حموضه المعده .",
+      "tokens": [
+        "لا",
+        "تنام",
+        "بعد",
+        "الاكل",
+        ".",
+        "لانها",
+        "بتزيد",
+        "من",
+        "حموضه",
+        "المعده",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:43",
+      "split": "both_test",
+      "raw_text": "ﻭ ﻋﻠﻰ ﺳﺒﻴﻞ ﺍﻟﺮﺍﺣﺔ ﻭﺍﺫﺍ ﺳﺄﻟﻚ ﻋﺒﺎﺩﻯ ﻋﻨﻰ فانى ﻗﺮﻳﺐ .",
+      "normalized_text": "ﻭ ﻋﻠﻰ ﺳﺒﻴﻞ ﺍﻟﺮﺍﺣﺔ ﻭﺍﺫﺍ ﺳﺄﻟﻚ ﻋﺒﺎﺩﻯ ﻋﻨﻰ فاني ﻗﺮﻳﺐ .",
+      "tokens": [
+        "فاني",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Neutral",
+      "mt_sentiment": "Neutral"
+    },
+    {
+      "id": "both:cs_franco:13",
+      "split": "both_test",
+      "raw_text": "ال delivery اتأخر ساعتين والأكل وصل بارد تماما",
+      "normalized_text": "ال delivery اتاخر ساعتين والاكل وصل بارد تماما",
+      "tokens": [
+        "ال",
+        "delivery",
+        "اتاخر",
+        "ساعتين",
+        "والاكل",
+        "وصل",
+        "بارد",
+        "تماما"
+      ],
+      "gold_lid": [
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": "Negative",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:193",
+      "split": "both_test",
+      "raw_text": "بلاش كلام عن الدراسة احنا لسه اجازة .",
+      "normalized_text": "بلاش كلام عن الدراسة احنا لسه اجازة .",
+      "tokens": [
+        "بلاش",
+        "كلام",
+        "عن",
+        "الدراسة",
+        "احنا",
+        "لسه",
+        "اجازة",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:cs_franco:31",
+      "split": "both_test",
+      "raw_text": "الموبايل ده كويس بس السعر غالي شوية بالنسبة للـ specs",
+      "normalized_text": "الموبايل ده كويس بس السعر غالي شوية بالنسبة لل specs",
+      "tokens": [
+        "الموبايل",
+        "ده",
+        "كويس",
+        "بس",
+        "السعر",
+        "غالي",
+        "شوية",
+        "بالنسبة",
+        "لل",
+        "specs"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Neutral",
+      "mt_sentiment": "Neutral"
+    },
+    {
+      "id": "both:egy_tweet:128",
+      "split": "both_test",
+      "raw_text": "ما شاء الله ده مقال رائع نابع من فكر وثقافه .",
+      "normalized_text": "ما شاء الله ده مقال رائع نابع من فكر وثقافه .",
+      "tokens": [
+        "ما",
+        "شاء",
+        "الله",
+        "ده",
+        "مقال",
+        "رائع",
+        "نابع",
+        "من",
+        "فكر",
+        "وثقافه",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Positive",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:244",
+      "split": "both_test",
+      "raw_text": "فيه سلام عندنا اسمه العواف او اقعدوا بالعافية وانت تقول الله يعافيكي .",
+      "normalized_text": "فيه سلام عندنا اسمه العواف او اقعدوا بالعافية وانت تقول الله يعافيكي .",
+      "tokens": [
+        "فيه",
+        "سلام",
+        "عندنا",
+        "اسمه",
+        "العواف",
+        "او",
+        "اقعدوا",
+        "بالعافية",
+        "وانت",
+        "تقول",
+        "الله",
+        "يعافيكي",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:165",
+      "split": "both_test",
+      "raw_text": "رسمك حلو بس الالوان بصراحة مش قد كدا .",
+      "normalized_text": "رسمك حلو بس الالوان بصراحة مش قد كدا .",
+      "tokens": [
+        "رسمك",
+        "حلو",
+        "بس",
+        "الالوان",
+        "بصراحة",
+        "مش",
+        "قد",
+        "كدا",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Positive",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:149",
+      "split": "both_test",
+      "raw_text": "يا من ضحيتم من اجل مصر ربنا هينصركم .",
+      "normalized_text": "يا من ضحيتم من اجل مصر ربنا هينصركم .",
+      "tokens": [
+        "يا",
+        "من",
+        "ضحيتم",
+        "من",
+        "اجل",
+        "مصر",
+        "ربنا",
+        "هينصركم",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:147",
+      "split": "both_test",
+      "raw_text": "حلوة التغريدات اللى من غير منشن .",
+      "normalized_text": "حلوة التغريدات اللي من غير منشن .",
+      "tokens": [
+        "حلوة",
+        "التغريدات",
+        "اللي",
+        "من",
+        "غير",
+        "منشن",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Positive",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:85",
+      "split": "both_test",
+      "raw_text": "ضاربة في دماغي اقوم اعمل كوباية سحلب.",
+      "normalized_text": "ضاربة في دماغي اقوم اعمل كوباية سحلب.",
+      "tokens": [
+        "ضاربة",
+        "في",
+        "دماغي",
+        "اقوم",
+        "اعمل",
+        "كوباية",
+        "سحلب",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:104",
+      "split": "both_test",
+      "raw_text": "يهده التركى وسنينه .",
+      "normalized_text": "يهده التركي وسنينه .",
+      "tokens": [
+        "يهده",
+        "التركي",
+        "وسنينه",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:23",
+      "split": "both_test",
+      "raw_text": "الف الف مبروك ربنا يبارك لكم ويحفظكم من كل شر .",
+      "normalized_text": "الف الف مبروك ربنا يبارك لكم ويحفظكم من كل شر .",
+      "tokens": [
+        "الف",
+        "الف",
+        "مبروك",
+        "ربنا",
+        "يبارك",
+        "لكم",
+        "ويحفظكم",
+        "من",
+        "كل",
+        "شر",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:84",
+      "split": "both_test",
+      "raw_text": "جدا و متحضر فى اسلوبه .",
+      "normalized_text": "جدا و متحضر في اسلوبه .",
+      "tokens": [
+        "جدا",
+        "و",
+        "متحضر",
+        "في",
+        "اسلوبه",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:115",
+      "split": "both_test",
+      "raw_text": "بطلنا نصاحب عيال عشان بيطلعوا في الشدة شمال .",
+      "normalized_text": "بطلنا نصاحب عيال عشان بيطلعوا في الشدة شمال .",
+      "tokens": [
+        "بطلنا",
+        "نصاحب",
+        "عيال",
+        "عشان",
+        "بيطلعوا",
+        "في",
+        "الشدة",
+        "شمال",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:31",
+      "split": "both_test",
+      "raw_text": "مهما حصل ومهما اتلخبطت وربنا لاخلص الواجب ده النهارده يعني هخلصه .",
+      "normalized_text": "مهما حصل ومهما اتلخبطت وربنا لاخلص الواجب ده النهارده يعني هخلصه .",
+      "tokens": [
+        "مهما",
+        "حصل",
+        "ومهما",
+        "اتلخبطت",
+        "وربنا",
+        "لاخلص",
+        "الواجب",
+        "ده",
+        "النهارده",
+        "يعني",
+        "هخلصه",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:192",
+      "split": "both_test",
+      "raw_text": "الناموسه اللي واقفه مبقلظه هناك دي .كرشها مليان من دمي .",
+      "normalized_text": "الناموسه اللي واقفه مبقلظه هناك دي .كرشها مليان من دمي .",
+      "tokens": [
+        "الناموسه",
+        "اللي",
+        "واقفه",
+        "مبقلظه",
+        "هناك",
+        "دي",
+        ".",
+        "كرشها",
+        "مليان",
+        "من",
+        "دمي",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:41",
+      "split": "both_test",
+      "raw_text": "انت فاهم غلط .",
+      "normalized_text": "انت فاهم غلط .",
+      "tokens": [
+        "انت",
+        "فاهم",
+        "غلط",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:156",
+      "split": "both_test",
+      "raw_text": "على سبيل الراحه قل لن يصيبنا الا ما كتب الله لنا اطمئن .",
+      "normalized_text": "علي سبيل الراحه قل لن يصيبنا الا ما كتب الله لنا اطمئن .",
+      "tokens": [
+        "علي",
+        "سبيل",
+        "الراحه",
+        "قل",
+        "لن",
+        "يصيبنا",
+        "الا",
+        "ما",
+        "كتب",
+        "الله",
+        "لنا",
+        "اطمئن",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:69",
+      "split": "both_test",
+      "raw_text": "الاستاذ بيمسي على العميل .",
+      "normalized_text": "الاستاذ بيمسي علي العميل .",
+      "tokens": [
+        "الاستاذ",
+        "بيمسي",
+        "علي",
+        "العميل",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:231",
+      "split": "both_test",
+      "raw_text": "الناس جريت مرة واحدة واتجمعوا تانى . الجيش شكله ناوى على غدر كالعادة .",
+      "normalized_text": "الناس جريت مرة واحدة واتجمعوا تاني . الجيش شكله ناوي علي غدر كالعادة .",
+      "tokens": [
+        "الناس",
+        "جريت",
+        "مرة",
+        "واحدة",
+        "واتجمعوا",
+        "تاني",
+        ".",
+        "الجيش",
+        "شكله",
+        "ناوي",
+        "علي",
+        "غدر",
+        "كالعادة",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:cs_franco:11",
+      "split": "both_test",
+      "raw_text": "3ashan ننجز ال project لازم نقسم ال tasks بدري",
+      "normalized_text": "عشان ننجز ال project لازم نقسم ال tasks بدري",
+      "tokens": [
+        "عشان",
+        "ننجز",
+        "ال",
+        "project",
+        "لازم",
+        "نقسم",
+        "ال",
+        "tasks",
+        "بدري"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Neutral",
+      "mt_sentiment": "Neutral"
+    },
+    {
+      "id": "both:cs_franco:1",
+      "split": "both_test",
+      "raw_text": "el movie كانت gamda gedan بصراحة!",
+      "normalized_text": "el movie كانت جامدة جدا بصراحة!",
+      "tokens": [
+        "el",
+        "movie",
+        "كانت",
+        "جامدة",
+        "جدا",
+        "بصراحة",
+        "!"
+      ],
+      "gold_lid": [
+        "EN",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "EN",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "EN",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Positive",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:cs_franco:33",
+      "split": "both_test",
+      "raw_text": "تعبان ومصدع ومش قادر أكمل ال coding النهارده",
+      "normalized_text": "تعبان ومصدع ومش قادر اكمل ال coding النهارده",
+      "tokens": [
+        "تعبان",
+        "ومصدع",
+        "ومش",
+        "قادر",
+        "اكمل",
+        "ال",
+        "coding",
+        "النهارده"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR"
+      ],
+      "gold_sentiment": "Negative",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:cs_franco:22",
+      "split": "both_test",
+      "raw_text": "e7na خلصنا ال dataset cleaning ورفعنا كل حاجة",
+      "normalized_text": "احنا خلصنا ال dataset cleaning ورفعنا كل حاجة",
+      "tokens": [
+        "احنا",
+        "خلصنا",
+        "ال",
+        "dataset",
+        "cleaning",
+        "ورفعنا",
+        "كل",
+        "حاجة"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "EN",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "EN",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "EN",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": "Positive",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:227",
+      "split": "both_test",
+      "raw_text": "اقسى انواع العذاب الشتوي شرابك يدخل فيه ماية .",
+      "normalized_text": "اقسي انواع العذاب الشتوي شرابك يدخل فيه ماية .",
+      "tokens": [
+        "اقسي",
+        "انواع",
+        "العذاب",
+        "الشتوي",
+        "شرابك",
+        "يدخل",
+        "فيه",
+        "ماية",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:14",
+      "split": "both_test",
+      "raw_text": "احيت فينا احساس يفوق حد السعاده ذاتھا، حقاً زادت الدنيا جمالاً منذ ان عرفتها.",
+      "normalized_text": "احيت فينا احساس يفوق حد السعاده ذاتھا، حقا زادت الدنيا جمالا منذ ان عرفتها.",
+      "tokens": [
+        "احيت",
+        "فينا",
+        "احساس",
+        "يفوق",
+        "حد",
+        "السعاده",
+        "ذاتھا،",
+        "حقا",
+        "زادت",
+        "الدنيا",
+        "جمالا",
+        "منذ",
+        "ان",
+        "عرفتها",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:83",
+      "split": "both_test",
+      "raw_text": "اقترح تغيير اسم المنتخب من المصري الى الفقري وشكرا كرهونا في منتخبنا هؤلاء الحمقى .",
+      "normalized_text": "اقترح تغيير اسم المنتخب من المصري الي الفقري وشكرا كرهونا في منتخبنا هؤلاء الحمقي .",
+      "tokens": [
+        "اقترح",
+        "تغيير",
+        "اسم",
+        "المنتخب",
+        "من",
+        "المصري",
+        "الي",
+        "الفقري",
+        "وشكرا",
+        "كرهونا",
+        "في",
+        "منتخبنا",
+        "هؤلاء",
+        "الحمقي",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:79",
+      "split": "both_test",
+      "raw_text": "غشاش منافق انت .",
+      "normalized_text": "غشاش منافق انت .",
+      "tokens": [
+        "غشاش",
+        "منافق",
+        "انت",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:126",
+      "split": "both_test",
+      "raw_text": "هناك أشخاص حتى عندما يكون مزاجهم سيء يحادثونك بأدب . هؤلاء فقط من يستحقون الأحترام .",
+      "normalized_text": "هناك اشخاص حتي عندما يكون مزاجهم سيء يحادثونك بادب . هؤلاء فقط من يستحقون الاحترام .",
+      "tokens": [
+        "هناك",
+        "اشخاص",
+        "حتي",
+        "عندما",
+        "يكون",
+        "مزاجهم",
+        "سيء",
+        "يحادثونك",
+        "بادب",
+        ".",
+        "هؤلاء",
+        "فقط",
+        "من",
+        "يستحقون",
+        "الاحترام",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Negative",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:cs_franco:10",
+      "split": "both_test",
+      "raw_text": "الجهاز بيعلق كل شوية وال battery خلصت بسرعة",
+      "normalized_text": "الجهاز بيعلق كل شوية وال battery خلصت بسرعة",
+      "tokens": [
+        "الجهاز",
+        "بيعلق",
+        "كل",
+        "شوية",
+        "وال",
+        "battery",
+        "خلصت",
+        "بسرعة"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "EN",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": "Negative",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:162",
+      "split": "both_test",
+      "raw_text": "متواضعة بثقة وده اجمل حاجة .",
+      "normalized_text": "متواضعة بثقة وده اجمل حاجة .",
+      "tokens": [
+        "متواضعة",
+        "بثقة",
+        "وده",
+        "اجمل",
+        "حاجة",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:13",
+      "split": "both_test",
+      "raw_text": "المجد لكل بنت لسة بتاكل مصاصة .",
+      "normalized_text": "المجد لكل بنت لسة بتاكل مصاصة .",
+      "tokens": [
+        "المجد",
+        "لكل",
+        "بنت",
+        "لسة",
+        "بتاكل",
+        "مصاصة",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:61",
+      "split": "both_test",
+      "raw_text": "نفسي اشوفك فى المسيرات بقى.",
+      "normalized_text": "نفسي اشوفك في المسيرات بقي.",
+      "tokens": [
+        "نفسي",
+        "اشوفك",
+        "في",
+        "المسيرات",
+        "بقي",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:egy_tweet:119",
+      "split": "both_test",
+      "raw_text": "معجزة بناء فندق في ساعة بالصين .",
+      "normalized_text": "معجزة بناء فندق في ساعة بالصين .",
+      "tokens": [
+        "معجزة",
+        "بناء",
+        "فندق",
+        "في",
+        "ساعة",
+        "بالصين",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Neutral",
+      "mt_sentiment": "Neutral"
+    },
+    {
+      "id": "both:egy_tweet:114",
+      "split": "both_test",
+      "raw_text": "لو كل واحد يحط نفسه مكان اللى بيتعامل معاه مكنش حد هيوجع حد .",
+      "normalized_text": "لو كل واحد يحط نفسه مكان اللي بيتعامل معاه مكنش حد هيوجع حد .",
+      "tokens": [
+        "لو",
+        "كل",
+        "واحد",
+        "يحط",
+        "نفسه",
+        "مكان",
+        "اللي",
+        "بيتعامل",
+        "معاه",
+        "مكنش",
+        "حد",
+        "هيوجع",
+        "حد",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Negative",
+      "mt_sentiment": "Negative"
+    },
+    {
+      "id": "both:egy_tweet:24",
+      "split": "both_test",
+      "raw_text": "ده شرف ليا اني ضحكتك والله .",
+      "normalized_text": "ده شرف ليا اني ضحكتك والله .",
+      "tokens": [
+        "ده",
+        "شرف",
+        "ليا",
+        "اني",
+        "ضحكتك",
+        "والله",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Positive",
+      "mt_sentiment": "Positive"
+    },
+    {
+      "id": "both:cs_franco:17",
+      "split": "both_test",
+      "raw_text": "3andi meeting مهم الساعة 5 على Zoom",
+      "normalized_text": "عندي meeting مهم الساعة 5 علي Zoom",
+      "tokens": [
+        "عندي",
+        "meeting",
+        "مهم",
+        "الساعة",
+        "5",
+        "علي",
+        "Zoom"
+      ],
+      "gold_lid": [
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "EN"
+      ],
+      "scratch_lid": [
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "EN"
+      ],
+      "mt_lid": [
+        "AR",
+        "EN",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "EN"
+      ],
+      "gold_sentiment": "Neutral",
+      "hf_sentiment": "Neutral",
+      "mt_sentiment": "Neutral"
+    },
+    {
+      "id": "lid:fr_validation:2217",
+      "split": "lid_franco_test",
+      "raw_text": "n9tar7 nmchiw kimma hakka on..b9aw m3a b3diyyatna",
+      "normalized_text": "n ق tar ح nmchiw kimma hakka on . . b ق aw معه b ع diyyatna",
+      "tokens": [
+        "n",
+        "ق",
+        "tar",
+        "ح",
+        "nmchiw",
+        "kimma",
+        "hakka",
+        "on",
+        ".",
+        ".",
+        "b",
+        "ق",
+        "aw",
+        "معه",
+        "b",
+        "ع",
+        "diyyatna"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:2538",
+      "split": "lid_franco_test",
+      "raw_text": "rht 3alsouq washtryt ghrad.",
+      "normalized_text": "rht ع alsouq washtryt ghrad .",
+      "tokens": [
+        "rht",
+        "ع",
+        "alsouq",
+        "washtryt",
+        "ghrad",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:2227",
+      "split": "lid_franco_test",
+      "raw_text": "ghantla9a m3a Sa7bi bach ntghddaw",
+      "normalized_text": "ghantla ق a معه صاحبي bach ntghddaw",
+      "tokens": [
+        "ghantla",
+        "ق",
+        "a",
+        "معه",
+        "صاحبي",
+        "bach",
+        "ntghddaw"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:135",
+      "split": "lid_franco_test",
+      "raw_text": "homa kaysyTro ktr 3la lakhrin",
+      "normalized_text": "homa kaysyTro ktr علي lakhrin",
+      "tokens": [
+        "homa",
+        "kaysyTro",
+        "ktr",
+        "علي",
+        "lakhrin"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:2584",
+      "split": "lid_franco_test",
+      "raw_text": "kankhaf mn lmchach",
+      "normalized_text": "kankhaf mn lmchach",
+      "tokens": [
+        "kankhaf",
+        "mn",
+        "lmchach"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:2465",
+      "split": "lid_franco_test",
+      "raw_text": "o ymkan chwiyya mn 7lib ljwz lhind ila kan 3ndk chwiyya",
+      "normalized_text": "o ymkan chwiyya mn ح lib ljwz lhind ila kan عندك chwiyya",
+      "tokens": [
+        "o",
+        "ymkan",
+        "chwiyya",
+        "mn",
+        "ح",
+        "lib",
+        "ljwz",
+        "lhind",
+        "ila",
+        "kan",
+        "عندك",
+        "chwiyya"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:1913",
+      "split": "lid_franco_test",
+      "raw_text": "rah machi khawf niit",
+      "normalized_text": "rah machi khawf niit",
+      "tokens": [
+        "rah",
+        "machi",
+        "khawf",
+        "niit"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:3001",
+      "split": "lid_franco_test",
+      "raw_text": "Oh, lla hadchchi kayw9a3 mrra khra!",
+      "normalized_text": "Oh , lla hadchchi kayw ق a ع mrra khra !",
+      "tokens": [
+        "Oh",
+        ",",
+        "lla",
+        "hadchchi",
+        "kayw",
+        "ق",
+        "a",
+        "ع",
+        "mrra",
+        "khra",
+        "!"
+      ],
+      "gold_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:348",
+      "split": "lid_franco_test",
+      "raw_text": "lmosi9a lwa7ida lli kandir hiyya Jazz",
+      "normalized_text": "lmosi ق a lwa ح ida lli kandir hiyya Jazz",
+      "tokens": [
+        "lmosi",
+        "ق",
+        "a",
+        "lwa",
+        "ح",
+        "ida",
+        "lli",
+        "kandir",
+        "hiyya",
+        "Jazz"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:1816",
+      "split": "lid_franco_test",
+      "raw_text": "wach bghiti rra9a2i9 dyal lbTaTa o lmoksarat wla chi 7aja khra t3aDha?",
+      "normalized_text": "wach bghiti rra ق a ء i ق dyal lbTaTa o lmoksarat wla chi ح aja khra t ع aDha ?",
+      "tokens": [
+        "wach",
+        "bghiti",
+        "rra",
+        "ق",
+        "a",
+        "ء",
+        "i",
+        "ق",
+        "dyal",
+        "lbTaTa",
+        "o",
+        "lmoksarat",
+        "wla",
+        "chi",
+        "ح",
+        "aja",
+        "khra",
+        "t",
+        "ع",
+        "aDha",
+        "?"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:2400",
+      "split": "lid_franco_test",
+      "raw_text": "goul liyya fach katfkkr",
+      "normalized_text": "goul liyya fach katfkkr",
+      "tokens": [
+        "goul",
+        "liyya",
+        "fach",
+        "katfkkr"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:321",
+      "split": "lid_franco_test",
+      "raw_text": "hey, ra 3id miladi",
+      "normalized_text": "hey , ra ع id miladi",
+      "tokens": [
+        "hey",
+        ",",
+        "ra",
+        "ع",
+        "id",
+        "miladi"
+      ],
+      "gold_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:2810",
+      "split": "lid_franco_test",
+      "raw_text": "mnin tkmml ga3 lkhoTowat",
+      "normalized_text": "mnin tkmml ga ع lkhoTowat",
+      "tokens": [
+        "mnin",
+        "tkmml",
+        "ga",
+        "ع",
+        "lkhoTowat"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:436",
+      "split": "lid_franco_test",
+      "raw_text": "Tl3 lih ddemm",
+      "normalized_text": "طلع lih ddemm",
+      "tokens": [
+        "طلع",
+        "lih",
+        "ddemm"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:3694",
+      "split": "lid_franco_test",
+      "raw_text": "achna8owwa a7san ktab 9ritih fssghor?",
+      "normalized_text": "achna غ owwa احسن ktab ق ritih fssghor ?",
+      "tokens": [
+        "achna",
+        "غ",
+        "owwa",
+        "احسن",
+        "ktab",
+        "ق",
+        "ritih",
+        "fssghor",
+        "?"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:3839",
+      "split": "lid_franco_test",
+      "raw_text": "lla, hadak tilifoun dyal Na3ima",
+      "normalized_text": "lla , hadak tilifoun dyal Na ع ima",
+      "tokens": [
+        "lla",
+        ",",
+        "hadak",
+        "tilifoun",
+        "dyal",
+        "Na",
+        "ع",
+        "ima"
+      ],
+      "gold_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:2636",
+      "split": "lid_franco_test",
+      "raw_text": "S7abni bila nta m9sse7 fga3 lblayS",
+      "normalized_text": "S ح abni bila nta m ق sse ح fga ع lblayS",
+      "tokens": [
+        "S",
+        "ح",
+        "abni",
+        "bila",
+        "nta",
+        "m",
+        "ق",
+        "sse",
+        "ح",
+        "fga",
+        "ع",
+        "lblayS"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:1291",
+      "split": "lid_franco_test",
+      "raw_text": "ghandowwr lik fach nkhrj",
+      "normalized_text": "ghandowwr lik fach nkhrj",
+      "tokens": [
+        "ghandowwr",
+        "lik",
+        "fach",
+        "nkhrj"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:3838",
+      "split": "lid_franco_test",
+      "raw_text": "daba ghandoz l...",
+      "normalized_text": "daba ghandoz l . . .",
+      "tokens": [
+        "daba",
+        "ghandoz",
+        "l",
+        ".",
+        ".",
+        "."
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:1858",
+      "split": "lid_franco_test",
+      "raw_text": "wayeeh, ghandir hadchchi ta8owa",
+      "normalized_text": "wayeeh , ghandir hadchchi ta غ owa",
+      "tokens": [
+        "wayeeh",
+        ",",
+        "ghandir",
+        "hadchchi",
+        "ta",
+        "غ",
+        "owa"
+      ],
+      "gold_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "OTHER_NE",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:424",
+      "split": "lid_franco_test",
+      "raw_text": "rjl katl3b chwiyya",
+      "normalized_text": "rjl katl ع b chwiyya",
+      "tokens": [
+        "rjl",
+        "katl",
+        "ع",
+        "b",
+        "chwiyya"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:3720",
+      "split": "lid_franco_test",
+      "raw_text": "kantmnna ykon 3jbk",
+      "normalized_text": "kantmnna ykon عجبك",
+      "tokens": [
+        "kantmnna",
+        "ykon",
+        "عجبك"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:1074",
+      "split": "lid_franco_test",
+      "raw_text": "kantmna tkoun ba9ia blaSa lddisir mora hadchchi",
+      "normalized_text": "kantmna tkoun ba ق ia blaSa lddisir mora hadchchi",
+      "tokens": [
+        "kantmna",
+        "tkoun",
+        "ba",
+        "ق",
+        "ia",
+        "blaSa",
+        "lddisir",
+        "mora",
+        "hadchchi"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:1491",
+      "split": "lid_franco_test",
+      "raw_text": "lach jbti m3ak chjra lTyyara?!",
+      "normalized_text": "lach jbti m ع ak chjra lTyyara ? !",
+      "tokens": [
+        "lach",
+        "jbti",
+        "m",
+        "ع",
+        "ak",
+        "chjra",
+        "lTyyara",
+        "?",
+        "!"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    },
+    {
+      "id": "lid:fr_validation:2232",
+      "split": "lid_franco_test",
+      "raw_text": "lmti7an dyal nadwa dyalk ghadi ykoun mlli ghaykhSSek trje3!",
+      "normalized_text": "lmti ح an dyal nadwa dyalk ghadi ykoun mlli ghaykhSSek trje ع !",
+      "tokens": [
+        "lmti",
+        "ح",
+        "an",
+        "dyal",
+        "nadwa",
+        "dyalk",
+        "ghadi",
+        "ykoun",
+        "mlli",
+        "ghaykhSSek",
+        "trje",
+        "ع",
+        "!"
+      ],
+      "gold_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "scratch_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "hf_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "mt_lid": [
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "AR",
+        "OTHER_NE"
+      ],
+      "gold_sentiment": null,
+      "hf_sentiment": null,
+      "mt_sentiment": null
+    }
+  ]
+}

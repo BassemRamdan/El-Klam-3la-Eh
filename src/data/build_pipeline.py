@@ -209,7 +209,7 @@ def _write_split_ids(path: Path, rows: List[Tuple[str, str, str]]) -> None:
 
 def _load_real_cs_spoken() -> List[dict]:
     """Load real human conversational Arabic-English CS (MagedSaeed/arabic-english-code-switching-text)."""
-    cache_path = RAW_DIR / "real_ar_en_cs_12k.jsonl"
+    cache_path = RAW_DIR / "MagedSaeed__arabic-english-code-switching-text.jsonl"
     if cache_path.exists():
         raw_rows = [json.loads(line) for line in cache_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     else:
@@ -243,7 +243,7 @@ def _load_real_cs_spoken() -> List[dict]:
 
 def _load_real_arabizi() -> Dict[str, List[dict]]:
     """Load strictly non-synthetic Arabizi sentences (excludes msa_synthetic)."""
-    cache_path = RAW_DIR / "real_arabizi_sentences.jsonl"
+    cache_path = RAW_DIR / "medievalo__arabizi-msa-transliteration.jsonl"
     if cache_path.exists():
         raw_items = [json.loads(line) for line in cache_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     else:
@@ -337,7 +337,7 @@ def build_lid_splits() -> Dict[str, List[dict]]:
 
 def build_sentiment_splits() -> Dict[str, List[dict]]:
     """Load real human Twitter sentiment + dialect dataset (arbml/ArSarcasm_v2)."""
-    cache_path = RAW_DIR / "arsarcasm_v2_real.jsonl"
+    cache_path = RAW_DIR / "arbml__ArSarcasm_v2.jsonl"
     if cache_path.exists():
         raw_rows = [json.loads(line) for line in cache_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     else:

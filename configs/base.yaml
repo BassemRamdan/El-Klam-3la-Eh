@@ -1,5 +1,5 @@
 seed: 42
-backbone: xlm-roberta-base
+backbone: aubmindlab/bert-large-arabertv02-twitter
 
 labels:
   lid:

@@ -1,0 +1,18 @@
+[
+  {
+    "task": "lid",
+    "backbone": "aubmindlab/bert-large-arabertv02-twitter",
+    "best_epoch": 2,
+    "best_val_macro_f1": 0.9994,
+    "trainable_params": 202592259,
+    "training_time_sec": 860.95
+  },
+  {
+    "task": "sent",
+    "backbone": "aubmindlab/bert-large-arabertv02-twitter",
+    "best_epoch": 3,
+    "best_val_macro_f1": 0.7539,
+    "trainable_params": 203640835,
+    "training_time_sec": 729.07
+  }
+]

@@ -1,2 +1,2 @@
 experiment_id,mode,weighting_strategy,lambda_lid,lambda_sent,sampling_strategy,sampling_ratio,learning_rate,epochs,lid_token_f1,sent_macro_f1,combined_score,training_time_sec,best_epoch,param_count,inference_samples_per_sec
-joint_fixed,joint,fixed,1.0,1.0,proportional,0.6205,2e-05,6,0.9994,0.672,0.6797,2550.05,5,278604294,264.41
+joint_fixed,joint,fixed,1.4,1.8,temperature,0.571,1.8e-05,4,0.9986,0.7462,0.8724,1663.13,2,204333323,220.8

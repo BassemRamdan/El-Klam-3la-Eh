@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #f7f6f2;
+  color: #131416;
+  font-family: var(--font-sans), var(--font-arabic), system-ui, sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+::selection {
+  background: #7dd3dc;
+  color: #131416;
+}
+
+/* Crisp Swiss hairline architectural grid pattern */
+.dot-grid-fade {
+  background-image:
+    linear-gradient(to right, rgba(19, 20, 22, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(19, 20, 22, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 88% 76% at 50% 25%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 76% at 50% 25%, #000 45%, transparent 100%);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(19, 20, 22, 0.09);
+  box-shadow:
+    0 12px 34px -16px rgba(19, 20, 22, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.gradient-text {
+  background: linear-gradient(90deg, #0b6e7d, #131416, #df5333, #0b6e7d);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  height: 7px;
+  width: 7px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #ddd9ce;
+  border-radius: 8px;
+}

@@ -13,7 +13,7 @@ from src.data.loaders import read_jsonl
 from src.data.normalizer import normalize_arabic
 from src.data.tokenizer import tokenize
 from src.inference.base import BasePredictor, PredictionResult
-from src.models.multitask import MultitaskCollator, MultitaskModel, MultitaskRawDataset
+from src.models.multitask import MultitaskCollator, MultitaskModel, MultitaskRawDataset, prepare_sentiment_tokens
 
 ID_TO_LID: Dict[int, str] = {0: "AR", 1: "EN", 2: "OTHER_NE"}
 ID_TO_SENT: Dict[int, str] = {0: "Positive", 1: "Negative", 2: "Neutral"}
@@ -94,6 +94,8 @@ class MultitaskPredictor(BasePredictor):
         """Predict sentence sentiment ('Positive', 'Negative', 'Neutral')."""
         norm = normalize_arabic(text) if self.normalize else str(text)
         tokens = tokenize(norm)
+        if self.model.model_config.get("clean_sentiment_tokens", False):
+            tokens = prepare_sentiment_tokens(tokens)
         if not tokens:
             return "Neutral"
         input_ids, attention_mask, _ = self._encode_tokens(tokens)
@@ -120,9 +122,18 @@ class MultitaskPredictor(BasePredictor):
             )
 
         input_ids, attention_mask, word_ids = self._encode_tokens(tokens)
-        out = self.model(input_ids=input_ids, attention_mask=attention_mask, task="both")
-        lid_tags = self._extract_word_tags(out["lid_logits"], word_ids, len(tokens))
-        sent_id = int(out["sent_logits"].argmax(dim=-1)[0].item())
+        use_clean_sent = bool(self.model.model_config.get("clean_sentiment_tokens", False))
+        s_tokens = prepare_sentiment_tokens(tokens) if use_clean_sent else tokens
+        if use_clean_sent and s_tokens != tokens:
+            lid_out = self.model(input_ids=input_ids, attention_mask=attention_mask, task="lid")
+            lid_tags = self._extract_word_tags(lid_out["lid_logits"], word_ids, len(tokens))
+            s_ids, s_mask, _ = self._encode_tokens(s_tokens)
+            sent_out = self.model(input_ids=s_ids, attention_mask=s_mask, task="sent")
+            sent_id = int(sent_out["sent_logits"].argmax(dim=-1)[0].item())
+        else:
+            out = self.model(input_ids=input_ids, attention_mask=attention_mask, task="both")
+            lid_tags = self._extract_word_tags(out["lid_logits"], word_ids, len(tokens))
+            sent_id = int(out["sent_logits"].argmax(dim=-1)[0].item())
         sentiment = ID_TO_SENT.get(sent_id, "Neutral")
 
         return PredictionResult(
@@ -151,14 +162,16 @@ def export_split_predictions(
     collator = MultitaskCollator(predictor.tokenizer, max_length=predictor.max_length)
 
     lid_jobs = {
-        "mt_lid_val.jsonl": "data/processed/lid_val.jsonl",
-        "mt_lid_test.jsonl": "data/processed/lid_test.jsonl",
+        "mt_lid_val.jsonl": ("data/processed/lid_val.jsonl", "lid"),
+        "mt_lid_test.jsonl": ("data/processed/lid_test.jsonl", "lid"),
+        "mt_lid_franco_test.jsonl": ("data/processed/lid_franco_test.jsonl", "lid"),
+        "mt_lid_both_test.jsonl": ("data/processed/both_test.jsonl", "both"),
     }
-    for fname, src in lid_jobs.items():
+    for fname, (src, task_name) in lid_jobs.items():
         if not Path(src).exists():
             print(f"[WARN] Missing {src}; skipping {fname}")
             continue
-        ds = MultitaskRawDataset(src, task="lid", text_view=text_view)
+        ds = MultitaskRawDataset(src, task=task_name, text_view=text_view)
         loader = DataLoader(ds, batch_size=batch_size, shuffle=False, collate_fn=collator)
         target = out_path / fname
         count = 0
@@ -200,16 +213,18 @@ def export_split_predictions(
                     count += 1
         print(f"Exported {target}: {count} records")
 
+    clean_sent = bool(predictor.model.model_config.get("clean_sentiment_tokens", False))
     sent_jobs = {
-        "mt_sent_val.jsonl": "data/processed/sent_val.jsonl",
-        "mt_sent_test.jsonl": "data/processed/sent_test.jsonl",
+        "mt_sent_val.jsonl": ("data/processed/sent_val.jsonl", "sent"),
+        "mt_sent_test.jsonl": ("data/processed/sent_test.jsonl", "sent"),
+        "mt_sent_both_test.jsonl": ("data/processed/both_test.jsonl", "both"),
     }
-    for fname, src in sent_jobs.items():
+    for fname, (src, task_name) in sent_jobs.items():
         if not Path(src).exists():
             print(f"[WARN] Missing {src}; skipping {fname}")
             continue
         raw_rows = {r["id"]: r for r in read_jsonl(src)}
-        ds = MultitaskRawDataset(src, task="sent", text_view=text_view)
+        ds = MultitaskRawDataset(src, task=task_name, text_view=text_view, clean_sentiment_tokens=(clean_sent and task_name == "sent"))
         loader = DataLoader(ds, batch_size=batch_size, shuffle=False, collate_fn=collator)
         target = out_path / fname
         count = 0

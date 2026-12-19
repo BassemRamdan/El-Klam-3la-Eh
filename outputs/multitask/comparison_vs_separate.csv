@@ -1,0 +1,4 @@
+model,lid_token_f1,sent_macro_f1,trainable_params,notes
+Model1_Scratch_Transformer_M2,0.9458,NA,3587331,From-scratch encoder-only LID baseline
+Model2_Separate_AraBERT_Large_M3,0.9984,0.6693,406233094,Two independent aubmindlab/bert-large-arabertv02-twitter backbones (LID + Sentiment)
+Model3_Joint_Multitask_Dialect_M4,0.9978,0.6681,204333323,"1 shared AraBERTv02-Large-Twitter encoder + Dialect Aux Head (~50% fewer trainable params); delta LID=-0.0006, Sent=-0.0012"

@@ -17,12 +17,26 @@ from sklearn.metrics import f1_score
 from torch.utils.data import ConcatDataset, DataLoader
 from transformers import AutoConfig, AutoTokenizer
 
+from src.data.loaders import SENTIMENT_IDS, read_jsonl
 from src.models.multitask import (
     MultitaskCollator,
     MultitaskModel,
     MultitaskRawDataset,
     TaskAwareBatchSampler,
 )
+
+
+def compute_sent_class_weights(jsonl_path: str, power: float = 0.5) -> List[float]:
+    """Compute smoothed inverse-frequency weights from training sentiment distribution."""
+    counts = [0, 0, 0]
+    for row in read_jsonl(jsonl_path):
+        s = row.get("sentiment")
+        if s in SENTIMENT_IDS:
+            counts[SENTIMENT_IDS[s]] += 1
+    total = sum(counts)
+    raw = [(total / (3.0 * max(1, c))) ** power for c in counts]
+    mean_w = sum(raw) / 3.0
+    return [round(w / mean_w, 4) for w in raw]
 
 
 def seed_everything(seed: int) -> None:
@@ -70,12 +84,17 @@ def compute_weighted_loss(
     lambda_lid: float,
     lambda_sent: float,
     uncertainty_weighter: Optional[UncertaintyWeighter] = None,
+    dialect_loss: Optional[torch.Tensor] = None,
+    lambda_dialect: float = 0.0,
 ) -> torch.Tensor:
-    """Compute total task loss under fixed, proportional, or uncertainty weighting."""
+    """Compute total task loss under fixed, proportional, or uncertainty weighting (+ optional dialect aux loss)."""
     if weighting_strategy == "uncertainty":
         if uncertainty_weighter is None:
             raise ValueError("uncertainty_weighter is required for 'uncertainty' strategy.")
-        return uncertainty_weighter(lid_loss=lid_loss, sent_loss=sent_loss)
+        total = uncertainty_weighter(lid_loss=lid_loss, sent_loss=sent_loss)
+        if dialect_loss is not None and lambda_dialect > 0:
+            total = total + lambda_dialect * dialect_loss
+        return total
 
     total = None
     if lid_loss is not None and lambda_lid > 0:
@@ -84,8 +103,11 @@ def compute_weighted_loss(
     if sent_loss is not None and lambda_sent > 0:
         term = lambda_sent * sent_loss
         total = term if total is None else total + term
+    if dialect_loss is not None and lambda_dialect > 0:
+        term = lambda_dialect * dialect_loss
+        total = term if total is None else total + term
     if total is None:
-        # Fallback zero loss attached to graph if both weights were 0
+        # Fallback zero loss attached to graph if weights were 0
         ref = lid_loss if lid_loss is not None else sent_loss
         total = ref * 0.0
     return total
@@ -116,13 +138,14 @@ def evaluate_task(
         lid_labels = batch["lid_labels"].to(device) if task in {"lid", "both"} else None
         sent_labels = batch["sentiment_labels"].to(device) if task in {"sent", "both"} else None
 
-        out = model(
-            input_ids=input_ids,
-            attention_mask=attention_mask,
-            task=task,
-            lid_labels=lid_labels,
-            sentiment_labels=sent_labels,
-        )
+        with torch.amp.autocast("cuda", enabled=device.type == "cuda"):
+            out = model(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                task=task,
+                lid_labels=lid_labels,
+                sentiment_labels=sent_labels,
+            )
 
         batch_loss = 0.0
         if out["lid_loss"] is not None:
@@ -183,7 +206,8 @@ def measure_inference_speed(
             break
         input_ids = batch["input_ids"].to(device)
         attention_mask = batch["attention_mask"].to(device)
-        model(input_ids=input_ids, attention_mask=attention_mask, task=task)
+        with torch.amp.autocast("cuda", enabled=device.type == "cuda"):
+            model(input_ids=input_ids, attention_mask=attention_mask, task=task)
         n_samples += input_ids.size(0)
     elapsed = max(1e-6, time.perf_counter() - t0)
     return round(n_samples / elapsed, 2)
@@ -200,6 +224,7 @@ def _build_model(
     cfg: Dict[str, Any],
     tiny_model: bool = False,
     tokenizer_vocab_size: Optional[int] = None,
+    sent_class_weights: Optional[List[float]] = None,
 ) -> MultitaskModel:
     mc = cfg["model"]
     backbone = cfg.get("backbone", "xlm-roberta-base")
@@ -207,27 +232,28 @@ def _build_model(
     pretrained = True
     if tiny_model:
         pretrained = False
-        config_override = AutoConfig.from_pretrained(
-            backbone,
-            local_files_only=True if Path.home().exists() else False,
-        ) if False else None
         from transformers import XLMRobertaConfig
 
         config_override = XLMRobertaConfig(
             vocab_size=tokenizer_vocab_size or 250002,
-            hidden_size=768,
+            hidden_size=64,
             num_hidden_layers=1,
             num_attention_heads=4,
-            intermediate_size=256,
+            intermediate_size=128,
             max_position_embeddings=514,
         )
     return MultitaskModel(
         backbone=backbone,
         num_lid_labels=mc.get("num_lid_labels", 3),
         num_sent_labels=mc.get("num_sent_labels", 3),
+        num_dialect_labels=mc.get("num_dialect_labels", 5),
+        use_dialect_head=bool(mc.get("use_dialect_head", False)),
         lid_dropout=mc.get("lid_dropout", 0.1),
         sent_dropout=mc.get("sent_dropout", 0.2),
         pooling=mc.get("pooling", "mean"),
+        sent_class_weights=sent_class_weights,
+        sent_label_smoothing=float(mc.get("sent_label_smoothing", 0.0)),
+        clean_sentiment_tokens=bool(mc.get("clean_sentiment_tokens", False)),
         pretrained=pretrained,
         config_override=config_override,
         base_config_path=cfg["paths"].get("base_config", "configs/base.yaml"),
@@ -313,6 +339,7 @@ def run_experiment(
     limit_val: Optional[int] = None,
     resume_path: Optional[str] = None,
     save_best_to: Optional[Path] = None,
+    save_resume_state: bool = False,
 ) -> Dict[str, Any]:
     """Run a single training experiment (joint, lid_only, or sent_only)."""
     seed = int(cfg.get("seed", 42))
@@ -347,19 +374,20 @@ def run_experiment(
     effective_ratio = 1.0 if mode == "lid_only" else 0.0 if mode == "sent_only" else 0.5
     batches_per_task = {"lid": 0, "sent": 0}
 
+    clean_sent = bool(mc.get("clean_sentiment_tokens", False))
     if mode == "lid_only":
         train_ds = MultitaskRawDataset(lid_train_path, task="lid", text_view=text_view, limit=limit_train)
         train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, collate_fn=collator)
         batches_per_task["lid"] = len(train_loader)
         lambda_lid, lambda_sent = 1.0, 0.0
     elif mode == "sent_only":
-        train_ds = MultitaskRawDataset(sent_train_path, task="sent", text_view=text_view, limit=limit_train)
+        train_ds = MultitaskRawDataset(sent_train_path, task="sent", text_view=text_view, limit=limit_train, clean_sentiment_tokens=clean_sent)
         train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, collate_fn=collator)
         batches_per_task["sent"] = len(train_loader)
         lambda_lid, lambda_sent = 0.0, 1.0
     else:
         lid_ds = MultitaskRawDataset(lid_train_path, task="lid", text_view=text_view, limit=limit_train)
-        sent_ds = MultitaskRawDataset(sent_train_path, task="sent", text_view=text_view, limit=limit_train)
+        sent_ds = MultitaskRawDataset(sent_train_path, task="sent", text_view=text_view, limit=limit_train, clean_sentiment_tokens=clean_sent)
         concat_ds = ConcatDataset([lid_ds, sent_ds])
         sampler = TaskAwareBatchSampler(
             lid_size=len(lid_ds),
@@ -375,11 +403,16 @@ def run_experiment(
         train_loader = DataLoader(concat_ds, batch_sampler=sampler, collate_fn=collator)
         lambda_lid = float(tr.get("lambda_lid", 1.0))
         lambda_sent = float(tr.get("lambda_sent", 1.0))
+        if tr.get("weighting_strategy", "fixed") == "proportional":
+            tot_b = max(1, batches_per_task["lid"] + batches_per_task["sent"])
+            lambda_lid *= 0.5 * tot_b / max(1, batches_per_task["lid"])
+            lambda_sent *= 0.5 * tot_b / max(1, batches_per_task["sent"])
 
+    lambda_dialect = float(tr.get("lambda_dialect", 0.0)) if bool(mc.get("use_dialect_head", False)) and mode != "lid_only" else 0.0
     print(
         f"[{experiment_id}] mode={mode} weighting={tr.get('weighting_strategy', 'fixed')} "
         f"sampling={tr.get('sampling_strategy', 'proportional')} "
-        f"batches_per_task={batches_per_task} effective_lid_ratio={effective_ratio:.3f}"
+        f"batches_per_task={batches_per_task} effective_lid_ratio={effective_ratio:.3f} lambda_dialect={lambda_dialect}"
     )
 
     # Build validation loaders
@@ -390,7 +423,7 @@ def run_experiment(
         collate_fn=collator,
     )
     sent_val_loader = DataLoader(
-        MultitaskRawDataset(sent_val_path, task="sent", text_view=text_view, limit=limit_val),
+        MultitaskRawDataset(sent_val_path, task="sent", text_view=text_view, limit=limit_val, clean_sentiment_tokens=clean_sent),
         batch_size=batch_size,
         shuffle=False,
         collate_fn=collator,
@@ -407,17 +440,46 @@ def run_experiment(
     else:
         print("[WARN] Joint validation file (both_val.jsonl) not found; joint validation metrics will be marked NA.")
 
-    model = _build_model(cfg, tiny_model=tiny_model, tokenizer_vocab_size=tokenizer.vocab_size).to(device)
+    sent_class_weights = (
+        compute_sent_class_weights(sent_train_path, power=float(tr.get("class_weight_power", 0.5)))
+        if bool(tr.get("use_class_weights", False)) and mode != "lid_only" and not smoke_test
+        else None
+    )
+    model = _build_model(
+        cfg,
+        tiny_model=tiny_model,
+        tokenizer_vocab_size=tokenizer.vocab_size,
+        sent_class_weights=sent_class_weights,
+    ).to(device)
+    enc = model.shared_encoder.encoder
+    use_gc = bool(tr.get("gradient_checkpointing", False)) and hasattr(enc, "gradient_checkpointing_enable")
+    if use_gc:
+        enc.gradient_checkpointing_enable()
+    if bool(tr.get("freeze_embeddings", False)) and hasattr(enc, "embeddings"):
+        for p in enc.embeddings.parameters():
+            p.requires_grad = False
+        if use_gc and hasattr(enc, "enable_input_require_grads"):
+            enc.enable_input_require_grads()
+    n_freeze = int(tr.get("freeze_bottom_layers", 0))
+    if n_freeze > 0 and hasattr(enc, "encoder") and hasattr(enc.encoder, "layer"):
+        for layer in enc.encoder.layer[:n_freeze]:
+            for p in layer.parameters():
+                p.requires_grad = False
+
     weighting_strategy = tr.get("weighting_strategy", "fixed")
     uncertainty_weighter = (
         UncertaintyWeighter().to(device) if weighting_strategy == "uncertainty" and mode == "joint" else None
     )
 
     param_groups = [
-        {"params": model.shared_encoder.parameters(), "lr": float(tr["learning_rate"])},
-        {"params": model.lid_head.parameters(), "lr": float(tr.get("head_learning_rate", tr["learning_rate"]))},
-        {"params": model.sent_head.parameters(), "lr": float(tr.get("head_learning_rate", tr["learning_rate"]))},
+        {"params": [p for p in model.shared_encoder.parameters() if p.requires_grad], "lr": float(tr["learning_rate"])},
+        {"params": [p for p in model.lid_head.parameters() if p.requires_grad], "lr": float(tr.get("head_learning_rate", tr["learning_rate"]))},
+        {"params": [p for p in model.sent_head.parameters() if p.requires_grad], "lr": float(tr.get("head_learning_rate", tr["learning_rate"]))},
     ]
+    if model.dialect_head is not None:
+        param_groups.append(
+            {"params": model.dialect_head.parameters(), "lr": float(tr.get("head_learning_rate", tr["learning_rate"]))}
+        )
     if uncertainty_weighter is not None:
         param_groups.append(
             {"params": uncertainty_weighter.parameters(), "lr": float(tr.get("head_learning_rate", 1e-3)), "weight_decay": 0.0}
@@ -428,10 +490,17 @@ def run_experiment(
     total_steps = max(1, math.ceil(len(train_loader) / grad_accum) * epochs)
     warmup_steps = max(1, int(total_steps * float(tr.get("warmup_ratio", 0.1))))
 
-    def lr_lambda(step: int) -> float:
-        if step < warmup_steps:
-            return float(step + 1) / float(warmup_steps)
-        return max(0.0, float(total_steps - step) / float(max(1, total_steps - warmup_steps)))
+    if tr.get("lr_schedule", "linear") == "cosine":
+        def lr_lambda(step: int) -> float:
+            if step < warmup_steps:
+                return float(step + 1) / float(warmup_steps)
+            prog = float(step - warmup_steps) / float(max(1, total_steps - warmup_steps))
+            return max(0.0, 0.5 * (1.0 + math.cos(math.pi * min(1.0, prog))))
+    else:
+        def lr_lambda(step: int) -> float:
+            if step < warmup_steps:
+                return float(step + 1) / float(warmup_steps)
+            return max(0.0, float(total_steps - step) / float(max(1, total_steps - warmup_steps)))
 
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
     use_amp = bool(tr.get("mixed_precision", True)) and device.type == "cuda"
@@ -482,6 +551,11 @@ def run_experiment(
             attention_mask = batch["attention_mask"].to(device)
             lid_labels = batch["lid_labels"].to(device) if batch_task in {"lid", "both"} else None
             sent_labels = batch["sentiment_labels"].to(device) if batch_task in {"sent", "both"} else None
+            dialect_labels = (
+                batch["dialect_labels"].to(device)
+                if (batch_task in {"sent", "both"} and model.dialect_head is not None and lambda_dialect > 0)
+                else None
+            )
 
             with torch.amp.autocast("cuda", enabled=use_amp):
                 out = model(
@@ -490,6 +564,7 @@ def run_experiment(
                     task=batch_task,
                     lid_labels=lid_labels,
                     sentiment_labels=sent_labels,
+                    dialect_labels=dialect_labels,
                 )
                 loss = compute_weighted_loss(
                     out["lid_loss"],
@@ -498,6 +573,8 @@ def run_experiment(
                     lambda_lid=lambda_lid,
                     lambda_sent=lambda_sent,
                     uncertainty_weighter=uncertainty_weighter,
+                    dialect_loss=out.get("dialect_loss"),
+                    lambda_dialect=lambda_dialect,
                 )
                 scaled_loss = loss / grad_accum
 
@@ -506,10 +583,12 @@ def run_experiment(
             if step % grad_accum == 0 or step == len(train_loader):
                 scaler.unscale_(optimizer)
                 torch.nn.utils.clip_grad_norm_(model.parameters(), float(tr.get("gradient_clip", 1.0)))
+                old_scale = scaler.get_scale() if use_amp else 1.0
                 scaler.step(optimizer)
                 scaler.update()
                 optimizer.zero_grad(set_to_none=True)
-                scheduler.step()
+                if (not use_amp) or (scaler.get_scale() >= old_scale):
+                    scheduler.step()
 
             total_loss_acc += float(loss.item())
             if out["lid_loss"] is not None:
@@ -528,12 +607,8 @@ def run_experiment(
             val_sent = evaluate_task(model, sent_val_loader if mode in {"sent_only", "joint"} else None, "sent", device)
             val_both = evaluate_task(model, both_val_loader if mode == "joint" else None, "both", device)
 
-            # Use joint both_val when available for combined early stopping; otherwise separate val sets
-            if mode == "joint" and val_both["available"] and val_both["lid_f1"] is not None and val_both["sent_f1"] is not None:
-                lid_f1_score = val_both["lid_f1"]
-                sent_f1_score = val_both["sent_f1"]
-                combined_score = 0.5 * (lid_f1_score + sent_f1_score)
-            elif mode == "lid_only":
+            # Select best checkpoint on full validation splits (lid_val + sent_val); both_val is logged separately
+            if mode == "lid_only":
                 lid_f1_score = val_lid["lid_f1"] or 0.0
                 sent_f1_score = 0.0
                 combined_score = lid_f1_score
@@ -587,23 +662,32 @@ def run_experiment(
             else:
                 stale += 1
 
-            torch.save(
-                {
-                    "epoch": epoch,
-                    "model_state_dict": model.state_dict(),
-                    "optimizer_state_dict": optimizer.state_dict(),
-                    "scheduler_state_dict": scheduler.state_dict(),
-                    "uncertainty_state_dict": uncertainty_weighter.state_dict() if uncertainty_weighter else None,
-                    "best_score": best_score,
-                    "best_epoch": best_epoch,
-                    "history": history,
-                },
-                resume_file,
-            )
+            if save_resume_state:
+                torch.save(
+                    {
+                        "epoch": epoch,
+                        "model_state_dict": model.state_dict(),
+                        "optimizer_state_dict": optimizer.state_dict(),
+                        "scheduler_state_dict": scheduler.state_dict(),
+                        "uncertainty_state_dict": uncertainty_weighter.state_dict() if uncertainty_weighter else None,
+                        "best_score": best_score,
+                        "best_epoch": best_epoch,
+                        "history": history,
+                    },
+                    resume_file,
+                )
 
             if stale >= patience:
                 print(f"[{experiment_id}] Early stopping triggered at epoch {epoch}.")
                 break
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+
+    if history:
+        with (out_dir / f"{experiment_id}_history.csv").open("w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(history[0].keys()))
+            writer.writeheader()
+            writer.writerows(history)
 
     training_time = round(time.perf_counter() - t_start, 2)
     speed = measure_inference_speed(model, both_val_loader or lid_val_loader, "both" if mode == "joint" else ("lid" if mode == "lid_only" else "sent"), device)
@@ -695,10 +779,13 @@ def main() -> None:
     ap.add_argument("--epochs", type=int, default=None)
     ap.add_argument("--batch-size", type=int, default=None)
     ap.add_argument("--lr", type=float, default=None)
+    ap.add_argument("--checkpoint-dir", type=str, default=None)
+    ap.add_argument("--exp-name", type=str, default=None)
     ap.add_argument("--text-view", choices=["raw", "normalized"], default=None)
     ap.add_argument("--limit-train", type=int, default=None)
     ap.add_argument("--limit-val", type=int, default=None)
     ap.add_argument("--resume", type=str, default=None)
+    ap.add_argument("--save-resume", action="store_true", help="Also write 3GB last_state.pt after each epoch")
     ap.add_argument("--smoke-test", action="store_true")
     ap.add_argument("--tiny-model", action="store_true", help="Use tiny 1-layer config for fast CPU smoke tests")
     ap.add_argument("--sweep", action="store_true", help="Run weighting/sampling/ablation sweep")
@@ -725,11 +812,14 @@ def main() -> None:
     if args.text_view is not None:
         tr["text_view"] = args.text_view
 
+    if args.checkpoint_dir is not None:
+        cfg["paths"]["checkpoint_dir"] = args.checkpoint_dir
+
     out_dir = Path(cfg["paths"]["output_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if not args.sweep:
-        exp_id = f"{args.mode}_{tr['weighting_strategy']}"
+        exp_id = args.exp_name or f"{args.mode}_{tr['weighting_strategy']}"
         res = run_experiment(
             cfg,
             mode=args.mode,
@@ -739,10 +829,14 @@ def main() -> None:
             limit_train=args.limit_train,
             limit_val=args.limit_val,
             resume_path=args.resume,
+            save_resume_state=args.save_resume,
         )
-        plot_loss_curves({exp_id: res["history"]}, out_dir / "loss_curves.png")
+        # Named experiments never overwrite the primary run's artifacts
+        plot_name = f"{exp_id}_loss_curves.png" if args.exp_name else "loss_curves.png"
+        summ_name = f"{exp_id}_summary.csv" if args.exp_name else "last_run_summary.csv"
+        plot_loss_curves({exp_id: res["history"]}, out_dir / plot_name)
         summary_row = {k: v for k, v in res.items() if k != "history"}
-        with (out_dir / "last_run_summary.csv").open("w", newline="", encoding="utf-8") as f:
+        with (out_dir / summ_name).open("w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=list(summary_row.keys()))
             writer.writeheader()
             writer.writerow(summary_row)

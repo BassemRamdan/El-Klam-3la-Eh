@@ -1,0 +1,7 @@
+experiment,normalization,char_cnn,class_weights,seed,val_macro_f1,test_macro_f1,test_other_ne_f1,franco_macro_f1,time_sec
+"Raw Baseline (Norm=OFF, CharCNN=OFF)",False,False,uniform,42,0.9146,0.9197,0.9941,0.7092,53.95
+"Normalized Only (Norm=ON, CharCNN=OFF)",True,False,uniform,42,0.9195,0.9238,0.9928,0.6648,53.53
+"Raw + WordCharCNN (Norm=OFF, CharCNN=ON)",False,True,uniform,42,0.9929,0.9918,0.9964,0.6662,139.22
+"Full Features (Norm=ON, CharCNN=ON)",True,True,uniform,42,0.9908,0.9907,0.9951,0.665,127.94
+"OTHER_NE Weighted [1,1,2.5] (Norm=ON, CharCNN=ON)",True,True,"[1.0, 1.0, 2.5]",42,0.9914,0.9904,0.9964,0.6656,120.77
+"3-Seed Mean ± Std (Norm=ON, CharCNN=OFF)",True,False,uniform,"42,123,777",0.9175,0.9232 ± 0.0013,0.9922,0.6642 ± 0.0005,165.68

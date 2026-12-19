@@ -77,8 +77,8 @@ def generate_plots(lid_train: List[dict], sent_train: List[dict], both_all: List
 
     # 1. Sequence length distribution (LID vs Sentiment)
     plt.figure(figsize=(8, 4.5))
-    plt.hist([len(r["normalized_tokens"]) for r in lid_train], bins=25, alpha=0.65, label="LID Train (ArE-CSTD)")
-    plt.hist([len(r["normalized_tokens"]) for r in sent_train], bins=25, alpha=0.65, label="Sentiment Train (Egyptian)")
+    plt.hist([len(r["normalized_tokens"]) for r in lid_train], bins=25, alpha=0.65, label="LID Train (CS + Real Arabizi)")
+    plt.hist([len(r["normalized_tokens"]) for r in sent_train], bins=25, alpha=0.65, label="Sentiment Train (ArSarcasm-v2)")
     plt.title("Token Length Distribution Across Corpora")
     plt.xlabel("Tokens per Sample")
     plt.ylabel("Frequency")
