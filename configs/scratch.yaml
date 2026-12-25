@@ -25,7 +25,6 @@ paths:
   test: data/processed/lid_test.jsonl
   word_vocab: data/vocab/word_vocabulary.txt
   character_vocab: data/vocab/character_vocabulary.txt
-  char_vocab: data/vocab/character_vocabulary.txt
   checkpoint: checkpoints/scratch_best.pt
   output_dir: outputs/scratch
   predictions_dir: predictions
